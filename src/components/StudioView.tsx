@@ -108,6 +108,7 @@ import { ThemeModeToggle } from './ThemeModeToggle';
 import { CalendarThemeToggle } from './CalendarThemeToggle';
 import { PageDescriptor, PageRangeMode, PrintPreviewToolbar } from './PrintPreviewToolbar';
 import { CONTACT_EMAIL, ContactEmailModal } from './ContactEmailModal';
+import { FastAndCommunitySelectionPanel } from './FastAndCommunitySelectionPanel';
 import { useTranslation } from '../i18n/translations';
 
 const SETTINGS_STORAGE_KEY = 'luach:studio:settings:v3';
@@ -285,10 +286,20 @@ export function StudioView({
     savedState?.customThemes ?? []
   );
 
-  // Jewish info toggles
+  // Jewish info toggles — Fast Times (`fastDetails`) turned ON by default
   const [jewishOptions, setJewishOptions] = useState<JewishInfoOptions>(() => ({
     ...DEFAULT_JEWISH_OPTIONS,
     ...(savedState?.jewishOptions ?? {}),
+    fastDetails: true,
+    holidayFast: savedState?.jewishOptions?.holidayFast ?? true,
+    enabledFastDays: {
+      ...DEFAULT_JEWISH_OPTIONS.enabledFastDays,
+      ...(savedState?.jewishOptions?.enabledFastDays ?? {}),
+    },
+    enabledCommunityCategories: {
+      ...DEFAULT_JEWISH_OPTIONS.enabledCommunityCategories,
+      ...(savedState?.jewishOptions?.enabledCommunityCategories ?? {}),
+    },
   }));
 
   // Dedicated Yahrzeit side-panel slide-out drawer state
@@ -429,6 +440,27 @@ export function StudioView({
       )
     );
     notify(`Moved custom event to ${targetDateKey}`);
+  };
+
+  const handleToggleCustomEvent = (customEventId: string) => {
+    setCustomEvents((prev) => {
+      const target = prev.find((e) => e.id === customEventId);
+      const nextEnabled = target ? target.enabled === false : true;
+      if (target) {
+        notify(
+          nextEnabled
+            ? `Showing "${target.title}" on calendar`
+            : `Hidden "${target.title}" from calendar`
+        );
+      }
+      return prev.map((ev) =>
+        ev.id === customEventId ? { ...ev, enabled: nextEnabled } : ev
+      );
+    });
+  };
+
+  const handleSetAllCustomEventsEnabled = (enabled: boolean) => {
+    setCustomEvents((prev) => prev.map((ev) => ({ ...ev, enabled })));
   };
 
   // Persist to localStorage with Auto-Save status & timestamp
@@ -1661,6 +1693,36 @@ export function StudioView({
               onNotify={notify}
             />
 
+            {/* Minor Fast Days & Custom Community Events Selection Panel */}
+            <FastAndCommunitySelectionPanel
+              calendar={calendar}
+              options={jewishOptions}
+              onChangeOptions={setJewishOptions}
+              customEvents={customEvents}
+              onToggleCustomEvent={handleToggleCustomEvent}
+              onSetAllCustomEventsEnabled={handleSetAllCustomEventsEnabled}
+              onAddCustomEvent={(ev) => {
+                setCustomEvents((prev) => [ev, ...prev]);
+                notify(`Added & enabled community event: ${ev.title}`);
+              }}
+              onRemoveCustomEvent={(id) => {
+                setCustomEvents((prev) => prev.filter((item) => item.id !== id));
+                notify('Removed community event from calendar');
+              }}
+              onLocateDay={(day, mIdx) => {
+                setPreviewMode('continuous');
+                setDesktopMainTab('calendar');
+                setMobileTab('calendar');
+                setTimeout(() => {
+                  document
+                    .getElementById(`month-${mIdx}`)
+                    ?.scrollIntoView({ behavior: 'smooth', block: 'center' });
+                  setSelectedDay(day);
+                }, 80);
+              }}
+              onNotify={notify}
+            />
+
             {/* Display Filters & Visual Clutter Control Panel */}
             <div id="studio-event-filters">
               <EventFilterControlPanel
@@ -1717,6 +1779,7 @@ export function StudioView({
                 setCustomEvents((prev) => prev.filter((item) => item.id !== id));
                 notify('Removed custom event from calendar');
               }}
+              onToggleCustomEvent={handleToggleCustomEvent}
               onReorderCustomEvents={(next) => {
                 setCustomEvents(next);
                 notify('Updated custom event priority order');
@@ -2631,22 +2694,48 @@ export function StudioView({
                     <span>Yahrzeits ({personalHebrewEvents.length})</span>
                   </button>
 
-                  {/* Quick Display Filters Scroll/Access Button */}
+                  {/* Quick Minor Fasts & Community Events Selection Panel Jump Button */}
                   <button
                     type="button"
                     onClick={() => {
-                      const el = document.getElementById('studio-event-filters');
+                      const el = document.getElementById('studio-fast-community-selector');
                       if (el) {
                         el.scrollIntoView({ behavior: 'smooth', block: 'start' });
                       } else {
                         setMobileTab('customize');
                       }
                     }}
-                    title="Filter displayed events: show/hide Parsha, Zmanim, or Holiday categories"
-                    className="inline-flex min-h-[36px] cursor-pointer items-center gap-1.5 rounded-lg border border-border bg-muted/40 px-2.5 py-1 text-xs font-medium text-foreground transition-colors hover:bg-accent whitespace-nowrap shrink-0"
+                    title="Open Minor Fast Days & Custom Community Events Selection Panel"
+                    className="inline-flex min-h-[36px] cursor-pointer items-center gap-1.5 rounded-lg border border-primary/35 bg-primary/[0.08] px-2.5 py-1 text-xs font-semibold text-primary transition-colors hover:bg-primary/15 whitespace-nowrap shrink-0"
                   >
                     <SlidersHorizontal className="size-3.5 text-primary" />
-                    <span>Filter Events</span>
+                    <span>Fasts &amp; Community</span>
+                  </button>
+
+                  {/* 1-Click Fast Times Toggle Button (ON by default) */}
+                  <button
+                    type="button"
+                    onClick={() => {
+                      const next = !(jewishOptions.fastDetails ?? true);
+                      setJewishOptions((prev) => ({
+                        ...prev,
+                        fastDetails: next,
+                      }));
+                      notify(
+                        next
+                          ? 'Fast start & end times turned ON on calendar cells'
+                          : 'Fast start & end times turned OFF on calendar cells'
+                      );
+                    }}
+                    title="Toggle display of Dawn-to-Nightfall Fast Times on calendar cells (ON by default)"
+                    className={`inline-flex min-h-[36px] cursor-pointer items-center gap-1.5 rounded-lg border px-2.5 py-1 text-xs font-medium transition-colors whitespace-nowrap shrink-0 ${
+                      jewishOptions.fastDetails ?? true
+                        ? 'border-amber-500/45 bg-amber-500/12 text-amber-800 dark:text-amber-300 font-semibold'
+                        : 'border-border bg-muted/40 text-muted-foreground hover:text-foreground'
+                    }`}
+                  >
+                    <Clock className="size-3.5" />
+                    <span>Fast Times: {(jewishOptions.fastDetails ?? true) ? 'On' : 'Off'}</span>
                   </button>
 
                   {/* Quick Lunar Cycle / Moon Phase Display Toggle */}

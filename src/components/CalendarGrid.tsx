@@ -13,6 +13,7 @@ import {
   ChevronRight,
   GripVertical,
   ArrowUp,
+  Clock,
 } from 'lucide-react';
 import {
   CalendarDay,
@@ -414,6 +415,11 @@ export function DayCell({
   const visibleHolidays = day.holidays.filter((h) => isHolidayVisible(h, jewishOptions));
   const isYomTov = visibleHolidays.some((h) => h.isYomTov);
   const isChabad = visibleHolidays.some((h) => h.isChabad);
+  const hasVisibleFast = visibleHolidays.some((h) => h.isFastDay);
+  const showFastTimes =
+    (jewishOptions?.fastDetails ?? true) &&
+    hasVisibleFast &&
+    Boolean(day.jewishInfo.fastCompact || day.jewishInfo.fastDetails);
   const holidayLine = visibleHolidays
     .slice(0, 2)
     .map((h) => h.name)
@@ -581,13 +587,29 @@ export function DayCell({
         {holidayLine && (
           <span
             className={`block truncate text-[9px] font-semibold leading-tight sm:text-[10px] ${
-              isYomTov ? 'text-primary' : isChabad ? 'text-chabad' : 'text-primary/75'
+              isYomTov
+                ? 'text-primary'
+                : hasVisibleFast
+                ? 'text-amber-700 dark:text-amber-300'
+                : isChabad
+                ? 'text-chabad'
+                : 'text-primary/75'
             }`}
           >
             {holidayLine}
           </span>
         )}
       </div>
+
+      {showFastTimes && (
+        <span
+          title={day.jewishInfo.fastDetails}
+          className="relative inline-flex max-w-full items-center gap-0.5 truncate rounded bg-amber-500/12 px-1 py-0.5 font-mono text-[8px] font-semibold leading-tight tabular-nums text-amber-800 ring-1 ring-inset ring-amber-500/30 dark:bg-amber-500/15 dark:text-amber-300 sm:text-[9px]"
+        >
+          <Clock className="size-2.5 shrink-0" />
+          <span className="truncate">{day.jewishInfo.fastCompact ?? day.jewishInfo.fastDetails}</span>
+        </span>
+      )}
 
       {infoParts && (
         <span className="relative hidden truncate text-[9.5px] font-medium leading-tight text-muted-foreground sm:block">
@@ -1029,13 +1051,19 @@ export function MonthCard({
                 specialEvents ?? {},
                 personalHebrewEvents ?? [],
                 customEvents ?? [],
-                dayEventOrder
+                dayEventOrder,
+                jewishOptions
               );
               const showYahrzeits = jewishOptions?.showYahrzeits ?? true;
               const rawYahrzeits = getYahrzeitsForDay(day, personalHebrewEvents ?? []);
               const dayYahrzeits = showYahrzeits ? rawYahrzeits : [];
               const visibleHolidays = day.holidays.filter((h) => isHolidayVisible(h, jewishOptions));
               const isYomTov = visibleHolidays.some((h) => h.isYomTov);
+              const hasVisibleFast = visibleHolidays.some((h) => h.isFastDay);
+              const showFastTimes =
+                (jewishOptions?.fastDetails ?? true) &&
+                hasVisibleFast &&
+                Boolean(day.jewishInfo.fastCompact || day.jewishInfo.fastDetails);
 
               return (
                 <button
@@ -1079,6 +1107,7 @@ export function MonthCard({
                       </div>
                       <p className="mt-0.5 truncate text-[11px] text-muted-foreground">
                         {[
+                          showFastTimes ? day.jewishInfo.fastDetails : undefined,
                           day.jewishInfo.parsha,
                           day.jewishInfo.omer,
                           ...mergedEvents,
@@ -1092,6 +1121,12 @@ export function MonthCard({
 
                   <div className="flex shrink-0 items-center gap-2">
                     <div className="flex flex-col items-end gap-0.5">
+                      {showFastTimes && day.jewishInfo.fastCompact && (
+                        <span className="inline-flex items-center gap-1 rounded bg-amber-500/12 px-1.5 py-0.5 font-mono text-[10px] font-semibold tabular-nums text-amber-800 dark:bg-amber-500/15 dark:text-amber-300">
+                          <Clock className="size-3" />
+                          <span>{day.jewishInfo.fastCompact}</span>
+                        </span>
+                      )}
                       {day.zmanim.candleLighting && (
                         <span className="inline-flex items-center gap-1 font-mono text-xs font-semibold tabular-nums text-candle">
                           <Flame className="size-3.5" />
@@ -1169,7 +1204,8 @@ export function MonthCard({
                     specialEvents ?? {},
                     personalHebrewEvents ?? [],
                     customEvents ?? [],
-                    dayEventOrder
+                    dayEventOrder,
+                    jewishOptions
                   );
                   const mergedEvents = structuredEvents.map((item) => item.label);
                   const dayYahrzeits = getYahrzeitsForDay(day, personalHebrewEvents ?? []);

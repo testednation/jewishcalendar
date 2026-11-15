@@ -29,6 +29,7 @@ export const DEFAULT_CUSTOM_EVENTS: CustomCalendarEvent[] = [
     category: 'shiur',
     recurrence: 'weekly',
     weekday: 2, // Tuesday
+    enabled: true,
   },
   {
     id: 'default-custom-2',
@@ -37,6 +38,7 @@ export const DEFAULT_CUSTOM_EVENTS: CustomCalendarEvent[] = [
     category: 'community',
     recurrence: 'weekly',
     weekday: 2, // Tuesday (paired so Tuesdays show 2 draggable events in the daily grid)
+    enabled: true,
   },
   {
     id: 'default-custom-3',
@@ -45,6 +47,7 @@ export const DEFAULT_CUSTOM_EVENTS: CustomCalendarEvent[] = [
     category: 'community',
     recurrence: 'monthly-hebrew',
     hebrewDay: 1,
+    enabled: true,
   },
 ];
 
@@ -72,6 +75,7 @@ export function CustomEventsManager({
   customEvents,
   onAddCustomEvent,
   onRemoveCustomEvent,
+  onToggleCustomEvent,
   onReorderCustomEvents,
   onLocateDay,
 }: {
@@ -79,6 +83,7 @@ export function CustomEventsManager({
   customEvents: CustomCalendarEvent[];
   onAddCustomEvent: (ev: CustomCalendarEvent) => void;
   onRemoveCustomEvent: (id: string) => void;
+  onToggleCustomEvent?: (id: string) => void;
   onReorderCustomEvents?: (next: CustomCalendarEvent[]) => void;
   onLocateDay: (day: CalendarDay, monthIndex: number) => void;
 }) {
@@ -127,6 +132,7 @@ export function CustomEventsManager({
         recurrence === 'monthly-hebrew' || recurrence === 'yearly-hebrew'
           ? hebrewDay
           : undefined,
+      enabled: true,
     };
 
     onAddCustomEvent(nextEvent);
@@ -539,6 +545,28 @@ export function CustomEventsManager({
                   </div>
 
                   <div className="flex shrink-0 items-center gap-1">
+                    {onToggleCustomEvent && (
+                      <button
+                        type="button"
+                        role="switch"
+                        aria-checked={ev.enabled !== false}
+                        title={
+                          ev.enabled !== false
+                            ? 'Shown on calendar (click to hide)'
+                            : 'Hidden from calendar (click to show)'
+                        }
+                        onClick={() => onToggleCustomEvent(ev.id)}
+                        className={`relative mr-0.5 inline-flex h-5 w-9 shrink-0 cursor-pointer items-center rounded-full transition-colors ${
+                          ev.enabled !== false ? 'bg-primary' : 'bg-muted-foreground/30'
+                        }`}
+                      >
+                        <span
+                          className={`inline-block size-3.5 transform rounded-full bg-white shadow-xs transition-transform ${
+                            ev.enabled !== false ? 'translate-x-4.5' : 'translate-x-0.5'
+                          }`}
+                        />
+                      </button>
+                    )}
                     {firstMatch && (
                       <button
                         type="button"

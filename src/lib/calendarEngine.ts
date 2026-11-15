@@ -33,6 +33,156 @@ export type HolidayCategory =
   | 'chabad'
   | 'modern';
 
+export type FastDayId =
+  | 'tzom-gedaliah'
+  | 'asara-btevet'
+  | 'taanit-esther'
+  | 'taanit-bechorot'
+  | 'shiva-asar-btamuz'
+  | 'behab'
+  | 'yom-kippur-katan'
+  | 'shovavim'
+  | 'tisha-bav'
+  | 'yom-kippur';
+
+export interface FastDayDescriptor {
+  id: FastDayId;
+  name: string;
+  shortName: string;
+  hebrewName: string;
+  hebrewDateLabel: string;
+  kind: 'minor-rabbinic' | 'minor-customary' | 'major';
+  durationLabel: string;
+  description: string;
+  defaultEnabled: boolean;
+}
+
+export const FAST_DAY_CATALOG: FastDayDescriptor[] = [
+  {
+    id: 'tzom-gedaliah',
+    name: 'Tzom Gedaliah (Fast of Gedaliah)',
+    shortName: 'Tzom Gedaliah',
+    hebrewName: 'צום גדליה',
+    hebrewDateLabel: '3 Tishrei (or 4 Tishrei)',
+    kind: 'minor-rabbinic',
+    durationLabel: 'Dawn (Alot) to Nightfall (Tzeit)',
+    description: 'Minor fast day mourning the assassination of Gedaliah ben Achikam after the First Temple destruction.',
+    defaultEnabled: true,
+  },
+  {
+    id: 'asara-btevet',
+    name: "Asara B'Tevet (Tenth of Tevet)",
+    shortName: "Asara B'Tevet",
+    hebrewName: 'עשרה בטבת',
+    hebrewDateLabel: '10 Tevet',
+    kind: 'minor-rabbinic',
+    durationLabel: 'Dawn (Alot) to Nightfall (Tzeit)',
+    description: 'Minor fast day marking the beginning of the Babylonian siege of Jerusalem.',
+    defaultEnabled: true,
+  },
+  {
+    id: 'taanit-esther',
+    name: "Ta'anit Esther (Fast of Esther)",
+    shortName: "Ta'anit Esther",
+    hebrewName: 'תענית אסתר',
+    hebrewDateLabel: '13 Adar (or 11 Adar)',
+    kind: 'minor-rabbinic',
+    durationLabel: 'Dawn (Alot) to Nightfall (Tzeit)',
+    description: 'Minor fast on Erev Purim commemorating Queen Esther and the Jewish people fasting before approaching King Achashverosh.',
+    defaultEnabled: true,
+  },
+  {
+    id: 'taanit-bechorot',
+    name: "Ta'anit Bechorot (Fast of the Firstborn)",
+    shortName: "Ta'anit Bechorot",
+    hebrewName: 'תענית בכורות',
+    hebrewDateLabel: '14 Nisan (Erev Pesach)',
+    kind: 'minor-rabbinic',
+    durationLabel: 'Dawn (Alot) to Siyum Masechet',
+    description: 'Minor fast observed by firstborn males on Erev Pesach (customarily concluded early via a Talmudic Siyum).',
+    defaultEnabled: true,
+  },
+  {
+    id: 'shiva-asar-btamuz',
+    name: "Shiva Asar B'Tammuz (17th of Tammuz)",
+    shortName: "17th of Tammuz",
+    hebrewName: 'שבעה עשר בתמוז',
+    hebrewDateLabel: '17 Tamuz',
+    kind: 'minor-rabbinic',
+    durationLabel: 'Dawn (Alot) to Nightfall (Tzeit)',
+    description: 'Minor fast day marking the breach of Jerusalem’s walls and the start of the Three Weeks.',
+    defaultEnabled: true,
+  },
+  {
+    id: 'behab',
+    name: 'BeHaB Fasts (Mon–Thu–Mon after Sukkot & Pesach)',
+    shortName: 'Ta’anit BeHaB',
+    hebrewName: 'תענית בה״ב',
+    hebrewDateLabel: 'Cheshvan & Iyyar',
+    kind: 'minor-customary',
+    durationLabel: 'Dawn (Alot) to Nightfall (Tzeit)',
+    description: 'Customary communal minor fasts (Monday, Thursday, Monday) recited with Selichot after the autumn and spring festivals.',
+    defaultEnabled: false,
+  },
+  {
+    id: 'yom-kippur-katan',
+    name: 'Yom Kippur Katan (Erev Rosh Chodesh)',
+    shortName: 'Yom Kippur Katan',
+    hebrewName: 'יום כיפור קטן',
+    hebrewDateLabel: '29th of Hebrew Month',
+    kind: 'minor-customary',
+    durationLabel: 'Dawn (Alot) to Mincha / Nightfall',
+    description: 'Customary monthly minor fast and afternoon atonement prayers on the day preceding Rosh Chodesh.',
+    defaultEnabled: false,
+  },
+  {
+    id: 'shovavim',
+    name: 'Ta’anit Shovavim (Winter Parshiyot)',
+    shortName: 'Ta’anit Shovavim',
+    hebrewName: 'תענית שובבי״ם',
+    hebrewDateLabel: 'Thursdays in Shemot–Mishpatim',
+    kind: 'minor-customary',
+    durationLabel: 'Dawn (Alot) to Nightfall (Tzeit)',
+    description: 'Customary winter minor fast days observed on Thursdays during the Torah readings of Shemot through Mishpatim.',
+    defaultEnabled: false,
+  },
+  {
+    id: 'tisha-bav',
+    name: "Tisha B'Av (Ninth of Av)",
+    shortName: "Tisha B'Av",
+    hebrewName: 'תשעה באב',
+    hebrewDateLabel: '9 Av',
+    kind: 'major',
+    durationLabel: 'Sunset (Erev) to Nightfall (25 hrs)',
+    description: 'Full 25-hour fast mourning the destruction of both the First and Second Temples in Jerusalem.',
+    defaultEnabled: true,
+  },
+  {
+    id: 'yom-kippur',
+    name: 'Yom Kippur (Day of Atonement)',
+    shortName: 'Yom Kippur',
+    hebrewName: 'יום הכיפורים',
+    hebrewDateLabel: '10 Tishrei',
+    kind: 'major',
+    durationLabel: 'Candle Lighting to Nightfall (25 hrs)',
+    description: 'Biblical 25-hour fast day of awe, prayer, and atonement.',
+    defaultEnabled: true,
+  },
+];
+
+export const DEFAULT_ENABLED_FAST_DAYS: Record<FastDayId, boolean> = {
+  'tzom-gedaliah': true,
+  'asara-btevet': true,
+  'taanit-esther': true,
+  'taanit-bechorot': true,
+  'shiva-asar-btamuz': true,
+  behab: false,
+  'yom-kippur-katan': false,
+  shovavim: false,
+  'tisha-bav': true,
+  'yom-kippur': true,
+};
+
 export interface JewishInfoOptions {
   // Torah & Study
   parsha?: boolean;
@@ -62,6 +212,10 @@ export interface JewishInfoOptions {
   holidaySpecialShabbat?: boolean;
   holidayChabad?: boolean;
   holidayModern?: boolean;
+
+  // Individual Fast Days & Community Category Toggles
+  enabledFastDays?: Partial<Record<FastDayId, boolean>>;
+  enabledCommunityCategories?: Partial<Record<'community' | 'shiur' | 'simcha' | 'holiday-program' | 'reminder', boolean>>;
 
   // Personal & Visuals
   showYahrzeits?: boolean;
@@ -158,7 +312,7 @@ export const CLUTTER_PRESETS: ClutterPreset[] = [
       hayomYom: false,
       dafYomi: false,
       rambam: false,
-      fastDetails: false,
+      fastDetails: true,
       showDailyZmanim: true,
       showCandleLighting: true,
       showHavdalah: false,
@@ -167,12 +321,12 @@ export const CLUTTER_PRESETS: ClutterPreset[] = [
       holidayMajor: true,
       holidayRoshChodesh: false,
       holidayCholHaMoed: false,
-      holidayFast: false,
+      holidayFast: true,
       holidayMinor: false,
       holidaySpecialShabbat: false,
       holidayChabad: false,
       showYahrzeits: false,
-      showCustomEvents: false,
+      showCustomEvents: true,
       moonPhase: false,
     },
   },
@@ -211,6 +365,17 @@ export const CLUTTER_PRESETS: ClutterPreset[] = [
   },
 ];
 
+export const DEFAULT_ENABLED_COMMUNITY_CATEGORIES: Record<
+  'community' | 'shiur' | 'simcha' | 'holiday-program' | 'reminder',
+  boolean
+> = {
+  community: true,
+  shiur: true,
+  simcha: true,
+  'holiday-program': true,
+  reminder: true,
+};
+
 export const DEFAULT_JEWISH_OPTIONS: JewishInfoOptions = {
   parsha: true,
   pirkeiAvot: true,
@@ -237,6 +402,9 @@ export const DEFAULT_JEWISH_OPTIONS: JewishInfoOptions = {
   holidaySpecialShabbat: true,
   holidayChabad: true,
   holidayModern: false,
+
+  enabledFastDays: { ...DEFAULT_ENABLED_FAST_DAYS },
+  enabledCommunityCategories: { ...DEFAULT_ENABLED_COMMUNITY_CATEGORIES },
 
   showYahrzeits: true,
   showCustomEvents: true,
@@ -294,6 +462,8 @@ export interface CustomCalendarEvent {
   hebrewMonth?: number; // 1..12 for 'yearly-hebrew'
   hebrewMonthName?: string;
   hebrewDay?: number; // 1..30 for 'monthly-hebrew' | 'yearly-hebrew'
+  enabled?: boolean;
+  description?: string;
 }
 
 export interface DayZmanim {
@@ -320,6 +490,8 @@ export interface DayHolidayItem {
   name: string;
   isYomTov: boolean;
   isFastDay: boolean;
+  isMajorFast?: boolean;
+  fastId?: FastDayId;
   isChabad?: boolean;
   category: HolidayCategory;
 }
@@ -335,6 +507,10 @@ export interface DayJewishInfo {
   dafYomi?: string;
   rambam?: string;
   fastDetails?: string;
+  fastCompact?: string;
+  fastStart?: string;
+  fastEnd?: string;
+  isMajorFast?: boolean;
 }
 
 export type LunarPhaseKind =
@@ -932,7 +1108,8 @@ function computeDayJewishInfo(
   isIsrael: boolean,
   settings: CalendarSettings,
   zmanim: DayZmanim,
-  holidays: DayHolidayItem[]
+  holidays: DayHolidayItem[],
+  tzid: string
 ): DayJewishInfo {
   const info: DayJewishInfo = {};
   const yearEvents = HebrewCalendar.calendar({
@@ -1000,16 +1177,152 @@ function computeDayJewishInfo(
   const isFast = holidays.some((h) => h.isFastDay);
   if (isFast) {
     const isMajorFast = holidays.some(
-      (h) => h.name.includes('Yom Kippur') || h.name.includes("Tish'a B'Av") || h.name.includes('Tisha B')
+      (h) =>
+        h.isMajorFast ||
+        h.name.includes('Yom Kippur') ||
+        h.name.includes("Tish'a B'Av") ||
+        h.name.includes('Tisha B')
     );
+    const isErevTishaBav = holidays.some((h) => h.name.toLowerCase().includes('erev tish'));
     const startStr = isMajorFast
-      ? 'Previous evening at sunset'
-      : formatZmanTime(zmanim.alot, 'UTC', settings.hour12);
-    const endStr = formatZmanTime(zmanim.tzeit, 'UTC', settings.hour12);
-    info.fastDetails = isMajorFast ? `Fast ends: ${endStr}` : `Fast: Dawn (${startStr}) – Nightfall (${endStr})`;
+      ? isErevTishaBav
+        ? formatZmanTime(zmanim.sunset, tzid, settings.hour12)
+        : 'Prev. evening sunset'
+      : formatZmanTime(zmanim.alot, tzid, settings.hour12);
+    const endStr = formatZmanTime(zmanim.tzeit, tzid, settings.hour12);
+    const startCompact = formatZmanTime(zmanim.alot, tzid, settings.hour12, true);
+    const endCompact = formatZmanTime(zmanim.tzeit, tzid, settings.hour12, true);
+    const sunsetCompact = formatZmanTime(zmanim.sunset, tzid, settings.hour12, true);
+
+    info.isMajorFast = isMajorFast;
+    info.fastStart = startStr;
+    info.fastEnd = endStr;
+
+    if (isErevTishaBav) {
+      info.fastDetails = `Fast begins at sunset: ${startStr}`;
+      info.fastCompact = `Fast begins ${sunsetCompact}`;
+    } else if (isMajorFast) {
+      info.fastDetails = `Fast ends at nightfall: ${endStr}`;
+      info.fastCompact = `Fast ends ${endCompact}`;
+    } else {
+      info.fastDetails = `Fast: Dawn (${startStr}) – Nightfall (${endStr})`;
+      info.fastCompact = `Fast ${startCompact}–${endCompact}`;
+    }
   }
 
   return info;
+}
+
+function resolveFastDayId(desc: string, rendered: string): { fastId?: FastDayId; isMajorFast?: boolean } {
+  const combined = `${desc} ${rendered}`.toLowerCase();
+  if (combined.includes('gedaliah')) {
+    return { fastId: 'tzom-gedaliah', isMajorFast: false };
+  }
+  if (combined.includes('tevet')) {
+    return { fastId: 'asara-btevet', isMajorFast: false };
+  }
+  if (combined.includes('esther')) {
+    return { fastId: 'taanit-esther', isMajorFast: false };
+  }
+  if (combined.includes('bechorot') || combined.includes('firstborn')) {
+    return { fastId: 'taanit-bechorot', isMajorFast: false };
+  }
+  if (combined.includes('tammuz') || combined.includes('tamuz')) {
+    return { fastId: 'shiva-asar-btamuz', isMajorFast: false };
+  }
+  if (combined.includes("tish'a b'av") || combined.includes('tisha b')) {
+    return { fastId: 'tisha-bav', isMajorFast: true };
+  }
+  if (combined.includes('yom kippur') && !combined.includes('katan')) {
+    return { fastId: 'yom-kippur', isMajorFast: true };
+  }
+  return {};
+}
+
+function getCustomaryMinorFastsForDay(date: Date, hd: HDate): DayHolidayItem[] {
+  const extraFasts: DayHolidayItem[] = [];
+  const weekday = date.getDay();
+  const hDay = hd.getDate();
+  const hMonth = hd.getMonth();
+
+  // 1. BeHaB: Monday, Thursday, Monday after Rosh Chodesh Cheshvan (month 8) and Iyyar (month 2)
+  if (hMonth === 8 || hMonth === 2) {
+    // First Monday strictly after Rosh Chodesh (days 2..8)
+    let firstMonDay = 2;
+    while (firstMonDay <= 8) {
+      const testHd = new HDate(firstMonDay, hMonth, hd.getFullYear());
+      if (testHd.greg().getDay() === 1) break;
+      firstMonDay++;
+    }
+    const thuDay = firstMonDay + 3;
+    const secondMonDay = firstMonDay + 7;
+
+    if (hDay === firstMonDay) {
+      extraFasts.push({
+        name: "Ta'anit BeHaB (First Monday Fast)",
+        isYomTov: false,
+        isFastDay: true,
+        isMajorFast: false,
+        fastId: 'behab',
+        category: 'fast',
+      });
+    } else if (hDay === thuDay) {
+      extraFasts.push({
+        name: "Ta'anit BeHaB (Thursday Fast)",
+        isYomTov: false,
+        isFastDay: true,
+        isMajorFast: false,
+        fastId: 'behab',
+        category: 'fast',
+      });
+    } else if (hDay === secondMonDay) {
+      extraFasts.push({
+        name: "Ta'anit BeHaB (Second Monday Fast)",
+        isYomTov: false,
+        isFastDay: true,
+        isMajorFast: false,
+        fastId: 'behab',
+        category: 'fast',
+      });
+    }
+  }
+
+  // 2. Yom Kippur Katan: Erev Rosh Chodesh (29th of month, or moved back to Thursday 27th/28th if 29th is Fri/Sat)
+  // Observed in months except Tishrei (7), Kislev (9 - Chanukah), Nissan (1), Elul (6)
+  const ykkMonths = new Set([8, 10, 11, 12, 13, 2, 3, 4, 5]);
+  if (ykkMonths.has(hMonth)) {
+    try {
+      const day29 = new HDate(29, hMonth, hd.getFullYear());
+      const day29Dow = day29.greg().getDay();
+      const targetYkkDay = day29Dow === 5 ? 28 : day29Dow === 6 ? 27 : 29;
+      if (hDay === targetYkkDay) {
+        extraFasts.push({
+          name: 'Yom Kippur Katan (Erev Rosh Chodesh)',
+          isYomTov: false,
+          isFastDay: true,
+          isMajorFast: false,
+          fastId: 'yom-kippur-katan',
+          category: 'fast',
+        });
+      }
+    } catch {
+      // ignore invalid month length
+    }
+  }
+
+  // 3. Ta'anit Shovavim: Thursdays during Tevet (from 15 Tevet) and Shvat (up to 22 Shvat)
+  if (weekday === 4 && ((hMonth === 10 && hDay >= 15) || (hMonth === 11 && hDay <= 22 && hDay !== 15))) {
+    extraFasts.push({
+      name: "Ta'anit Shovavim (Thursday Fast)",
+      isYomTov: false,
+      isFastDay: true,
+      isMajorFast: false,
+      fastId: 'shovavim',
+      category: 'fast',
+    });
+  }
+
+  return extraFasts;
 }
 
 function getHolidaysForDay(
@@ -1042,8 +1355,10 @@ function getHolidaysForDay(
       rendered = rendered.replace(/Rosh Hashana/g, 'Rosh HaShanah');
     }
 
-    const isYomTov = (f & flags.CHAG) !== 0 || ev.getDesc() === 'Yom Kippur';
-    const isFastDay = (f & (flags.MAJOR_FAST | flags.MINOR_FAST)) !== 0;
+    const desc = ev.getDesc();
+    const isYomTov = (f & flags.CHAG) !== 0 || desc === 'Yom Kippur';
+    const isFastDay = (f & (flags.MAJOR_FAST | flags.MINOR_FAST)) !== 0 || desc === 'Yom Kippur';
+    const { fastId, isMajorFast } = isFastDay ? resolveFastDayId(desc, rendered) : {};
 
     let category: HolidayCategory = 'minor';
     if (isYomTov) {
@@ -1066,8 +1381,15 @@ function getHolidaysForDay(
       name: rendered,
       isYomTov,
       isFastDay,
+      isMajorFast,
+      fastId,
       category,
     });
+  }
+
+  // Append customary minor fasts (BeHaB, Yom Kippur Katan, Shovavim) if no standard fast already on this day
+  if (!list.some((h) => h.isFastDay)) {
+    list.push(...getCustomaryMinorFastsForDay(date, hd));
   }
 
   return list;
@@ -1077,6 +1399,32 @@ export function isHolidayVisible(holiday: DayHolidayItem, options?: JewishInfoOp
   if (holiday.isChabad) {
     return options?.holidayChabad ?? true;
   }
+
+  // Check individual Fast Day selection if this holiday is a fast day
+  if (holiday.isFastDay || holiday.fastId) {
+    const masterFastEnabled = options?.holidayFast ?? true;
+    if (!masterFastEnabled && !holiday.isYomTov) {
+      return false;
+    }
+    if (holiday.fastId) {
+      const individualToggle =
+        options?.enabledFastDays?.[holiday.fastId] ??
+        DEFAULT_ENABLED_FAST_DAYS[holiday.fastId] ??
+        true;
+      if (!individualToggle) {
+        return false;
+      }
+      // If an optional customary fast (BeHaB, Yom Kippur Katan, Shovavim) is explicitly toggled on, show it!
+      if (
+        holiday.fastId === 'behab' ||
+        holiday.fastId === 'yom-kippur-katan' ||
+        holiday.fastId === 'shovavim'
+      ) {
+        return individualToggle && masterFastEnabled;
+      }
+    }
+  }
+
   switch (holiday.category) {
     case 'major':
       return options?.holidayMajor ?? true;
@@ -1257,7 +1605,15 @@ export function generateCalendar(
       }
 
       const zmanim = computeDayZmanim(hebcalLoc, dateObj, settings, isYomTovToday, isYomTovTomorrow);
-      const jewishInfo = computeDayJewishInfo(dateObj, hd, isIsrael, settings, zmanim, holidaysToday);
+      const jewishInfo = computeDayJewishInfo(
+        dateObj,
+        hd,
+        isIsrael,
+        settings,
+        zmanim,
+        holidaysToday,
+        location.tzid
+      );
       const lunarPhase = computeLunarPhase(hd.getDate());
 
       const dayItem: CalendarDay = {
@@ -1490,8 +1846,17 @@ export function calculateYahrzeitOccurrenceForYear(
 
 export function doesCustomEventMatchDay(
   ev: CustomCalendarEvent,
-  day: CalendarDay
+  day: CalendarDay,
+  options?: JewishInfoOptions
 ): boolean {
+  if (ev.enabled === false) return false;
+  if (options?.showCustomEvents === false) return false;
+  if (
+    options?.enabledCommunityCategories &&
+    options.enabledCommunityCategories[ev.category] === false
+  ) {
+    return false;
+  }
   switch (ev.recurrence) {
     case 'one-time':
       return Boolean(ev.dateKey && formatDateKey(day.date) === ev.dateKey);
@@ -1521,9 +1886,10 @@ export function doesCustomEventMatchDay(
 
 export function getCustomEventsForDay(
   day: CalendarDay,
-  customEvents: CustomCalendarEvent[] = []
+  customEvents: CustomCalendarEvent[] = [],
+  options?: JewishInfoOptions
 ): CustomCalendarEvent[] {
-  return customEvents.filter((ev) => doesCustomEventMatchDay(ev, day));
+  return customEvents.filter((ev) => doesCustomEventMatchDay(ev, day, options));
 }
 
 export function findCustomEventOccurrencesInCalendar(
@@ -1531,11 +1897,37 @@ export function findCustomEventOccurrencesInCalendar(
   calendar: GeneratedCalendar
 ): { day: CalendarDay; monthIndex: number; monthName: string }[] {
   const matches: { day: CalendarDay; monthIndex: number; monthName: string }[] = [];
+  // Ignore `enabled === false` when previewing occurrences in the manager list so users can see when a disabled event would occur
+  const probeEvent: CustomCalendarEvent = { ...ev, enabled: true };
   calendar.months.forEach((month, mIdx) => {
     for (const week of month.weeks) {
       for (const day of week) {
-        if (day && doesCustomEventMatchDay(ev, day)) {
+        if (day && doesCustomEventMatchDay(probeEvent, day)) {
           matches.push({ day, monthIndex: mIdx, monthName: month.name });
+        }
+      }
+    }
+  });
+  return matches;
+}
+
+export function findFastDayOccurrencesInCalendar(
+  fastId: FastDayId,
+  calendar: GeneratedCalendar
+): { day: CalendarDay; holiday: DayHolidayItem; monthIndex: number; monthName: string }[] {
+  const matches: {
+    day: CalendarDay;
+    holiday: DayHolidayItem;
+    monthIndex: number;
+    monthName: string;
+  }[] = [];
+  calendar.months.forEach((month, mIdx) => {
+    for (const week of month.weeks) {
+      for (const day of week) {
+        if (!day) continue;
+        const found = day.holidays.find((h) => h.fastId === fastId && !h.name.toLowerCase().includes('erev'));
+        if (found) {
+          matches.push({ day, holiday: found, monthIndex: mIdx, monthName: month.name });
         }
       }
     }
@@ -1563,7 +1955,8 @@ export function getStructuredEventsForDay(
   specialEvents: Record<string, string[]>,
   personalHebrewEvents: PersonalHebrewEvent[] = [],
   customEvents: CustomCalendarEvent[] = [],
-  dayEventOrder?: Record<string, string[]>
+  dayEventOrder?: Record<string, string[]>,
+  options?: JewishInfoOptions
 ): DayEventItem[] {
   const key = formatDateKey(day.date);
 
@@ -1587,7 +1980,7 @@ export function getStructuredEventsForDay(
     });
 
   const matchedCustom: DayEventItem[] = customEvents
-    .filter((ev) => doesCustomEventMatchDay(ev, day))
+    .filter((ev) => doesCustomEventMatchDay(ev, day, options))
     .map((ev) => ({
       id: `custom:${ev.id}`,
       kind: 'custom',
@@ -1628,14 +2021,16 @@ export function getEventsForDay(
   specialEvents: Record<string, string[]>,
   personalHebrewEvents: PersonalHebrewEvent[] = [],
   customEvents: CustomCalendarEvent[] = [],
-  dayEventOrder?: Record<string, string[]>
+  dayEventOrder?: Record<string, string[]>,
+  options?: JewishInfoOptions
 ): string[] {
   return getStructuredEventsForDay(
     day,
     specialEvents,
     personalHebrewEvents,
     customEvents,
-    dayEventOrder
+    dayEventOrder,
+    options
   ).map((item) => item.label);
 }
 
