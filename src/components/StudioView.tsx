@@ -14,6 +14,7 @@ import {
   Layers,
   Loader2,
   LocateFixed,
+  Mail,
   MapPin,
   Maximize2,
   Minimize2,
@@ -106,6 +107,7 @@ import { LanguageSwitcher, LogoMark } from './LogoMark';
 import { ThemeModeToggle } from './ThemeModeToggle';
 import { CalendarThemeToggle } from './CalendarThemeToggle';
 import { PageDescriptor, PageRangeMode, PrintPreviewToolbar } from './PrintPreviewToolbar';
+import { CONTACT_EMAIL, ContactEmailModal } from './ContactEmailModal';
 import { useTranslation } from '../i18n/translations';
 
 const SETTINGS_STORAGE_KEY = 'luach:studio:settings:v3';
@@ -299,6 +301,7 @@ export function StudioView({
   const [lastSavedAt, setLastSavedAt] = useState<Date | null>(new Date());
   const [isAutoSaving, setIsAutoSaving] = useState<boolean>(false);
   const [isSettingsBackupModalOpen, setIsSettingsBackupModalOpen] = useState<boolean>(false);
+  const [isContactModalOpen, setIsContactModalOpen] = useState<boolean>(false);
 
   const [location, setLocation] = useState<CalendarLocation>(defaultLoc);
   const [showAdvanced, setShowAdvanced] = useState<boolean>(true);
@@ -1235,6 +1238,18 @@ export function StudioView({
 
             <ThemeModeToggle showDropdown={true} />
             <LanguageSwitcher />
+
+            {/* Contact Email Button */}
+            <button
+              type="button"
+              onClick={() => setIsContactModalOpen(true)}
+              title={`Contact Us — Send an email to ${CONTACT_EMAIL}`}
+              className="inline-flex min-h-[36px] cursor-pointer items-center gap-1.5 rounded-lg border border-border bg-muted/40 px-2.5 py-1.5 text-xs font-semibold text-foreground transition-colors hover:border-primary/40 hover:bg-accent hover:text-primary whitespace-nowrap shrink-0"
+            >
+              <Mail className="size-3.5 text-primary" />
+              <span className="hidden sm:inline">Contact</span>
+            </button>
+
             <ExportMenu
               orgName={orgName}
               locationName={location.name}
@@ -3185,6 +3200,40 @@ export function StudioView({
                 )}
               </div>
             </div>
+
+          {/* Studio Footer Contact Bar */}
+          <footer className="mt-8 flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-border bg-card px-4 py-3 text-xs text-muted-foreground print:hidden sm:px-5">
+            <div className="flex flex-wrap items-center gap-2">
+              <Mail className="size-4 text-primary" />
+              <span>Questions, feedback, or custom community calendar requests?</span>
+              <a
+                href={`mailto:${CONTACT_EMAIL}?subject=${encodeURIComponent(
+                  'Luach Calendar Studio Inquiry'
+                )}`}
+                className="font-mono font-semibold text-primary hover:underline"
+              >
+                {CONTACT_EMAIL}
+              </a>
+            </div>
+            <div className="flex items-center gap-2">
+              <a
+                href={`mailto:${CONTACT_EMAIL}?subject=${encodeURIComponent(
+                  'Luach Calendar Studio Inquiry'
+                )}`}
+                className="inline-flex min-h-[34px] cursor-pointer items-center gap-1.5 rounded-lg bg-primary px-3 py-1.5 text-xs font-semibold text-primary-foreground shadow-2xs transition-opacity hover:opacity-95"
+              >
+                <Mail className="size-3.5" />
+                <span>Send Email</span>
+              </a>
+              <button
+                type="button"
+                onClick={() => setIsContactModalOpen(true)}
+                className="inline-flex min-h-[34px] cursor-pointer items-center gap-1.5 rounded-lg border border-border bg-background px-3 py-1.5 text-xs font-medium text-foreground transition-colors hover:bg-accent"
+              >
+                <span>Compose Message</span>
+              </button>
+            </div>
+          </footer>
         </section>
       </main>
 
@@ -3355,6 +3404,15 @@ export function StudioView({
         autoSaveEnabled={autoSaveEnabled}
         onToggleAutoSave={setAutoSaveEnabled}
         lastSavedAt={lastSavedAt}
+        onNotify={notify}
+      />
+
+      {/* Contact & Email Modal (ishapcha770@gmail.com) */}
+      <ContactEmailModal
+        isOpen={isContactModalOpen}
+        onClose={() => setIsContactModalOpen(false)}
+        orgName={orgName}
+        locationName={location.name}
         onNotify={notify}
       />
     </div>
