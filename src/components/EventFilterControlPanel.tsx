@@ -62,9 +62,9 @@ export function EventFilterControlPanel({
           <SlidersHorizontal className="size-4 text-primary" />
           <h2 className="font-display text-base font-semibold">Display Filters & Clutter</h2>
         </div>
-        <div className="flex items-center gap-1.5">
+        <div className="flex items-center gap-2">
           {hiddenCount > 0 && (
-            <span className="rounded-full bg-primary/10 px-2 py-0.5 font-mono text-[11px] font-semibold text-primary">
+            <span className="font-mono text-[11px] font-semibold tabular-nums text-primary">
               {hiddenCount} hidden
             </span>
           )}
@@ -72,7 +72,7 @@ export function EventFilterControlPanel({
             type="button"
             onClick={() => setCollapsed(!collapsed)}
             aria-label={collapsed ? 'Expand panel' : 'Collapse panel'}
-            className="cursor-pointer rounded-md p-1 text-muted-foreground hover:bg-accent hover:text-foreground"
+            className="inline-flex min-h-[36px] min-w-[36px] cursor-pointer items-center justify-center rounded-md text-muted-foreground hover:bg-accent hover:text-foreground"
           >
             {collapsed ? <ChevronDown className="size-4" /> : <ChevronUp className="size-4" />}
           </button>
@@ -198,7 +198,7 @@ export function EventFilterControlPanel({
 
           {/* Tab 1: Halachic Zmanim */}
           {(activeTab === 'zmanim' || activeTab === 'all') && (
-            <div className="rounded-xl border border-border bg-background p-3">
+            <div className="border-t border-border/70 pt-3">
               <div className="flex items-center gap-1.5 font-semibold text-xs text-foreground">
                 <Clock className="size-3.5 text-primary" />
                 <span>Daily Halachic Zmanim (Prayer & Sun Times)</span>
@@ -279,7 +279,7 @@ export function EventFilterControlPanel({
 
           {/* Tab 2: Holiday Categories */}
           {(activeTab === 'holidays' || activeTab === 'all') && (
-            <div className="rounded-xl border border-border bg-background p-3">
+            <div className="border-t border-border/70 pt-3">
               <div className="flex items-center gap-1.5 font-semibold text-xs text-foreground">
                 <Calendar className="size-3.5 text-primary" />
                 <span>Jewish Holiday Categories</span>
@@ -374,7 +374,7 @@ export function EventFilterControlPanel({
 
           {/* Tab 3: Torah & Portions */}
           {(activeTab === 'torah' || activeTab === 'all') && (
-            <div className="rounded-xl border border-border bg-background p-3">
+            <div className="border-t border-border/70 pt-3">
               <div className="flex items-center gap-1.5 font-semibold text-xs text-foreground">
                 <BookOpen className="size-3.5 text-primary" />
                 <span>Torah Portions & Study Tracks</span>
@@ -425,6 +425,16 @@ export function EventFilterControlPanel({
                 </label>
 
                 <label className="flex cursor-pointer items-center justify-between rounded-lg border border-border/70 bg-card p-2 text-xs transition-colors hover:border-primary/50">
+                  <span className="font-medium text-foreground">Kiddush Levana Reminder (3rd–14th Night)</span>
+                  <input
+                    type="checkbox"
+                    checked={options.kiddushLevana ?? true}
+                    onChange={() => toggleOption('kiddushLevana')}
+                    className="size-4 accent-primary"
+                  />
+                </label>
+
+                <label className="flex cursor-pointer items-center justify-between rounded-lg border border-border/70 bg-card p-2 text-xs transition-colors hover:border-primary/50">
                   <span>Daily Chitas (Chumash/Tehillim/Tanya)</span>
                   <input
                     type="checkbox"
@@ -468,7 +478,7 @@ export function EventFilterControlPanel({
           )}
 
           {/* Personal & Visual Markers */}
-          <div className="rounded-xl border border-border bg-background p-3">
+          <div className="border-t border-border/70 pt-3">
             <div className="flex items-center gap-1.5 font-semibold text-xs text-foreground">
               <Filter className="size-3.5 text-primary" />
               <span>Personal Dates & Visual Indicators</span>
@@ -501,7 +511,7 @@ export function EventFilterControlPanel({
               <label className="flex cursor-pointer items-center justify-between rounded-lg border border-border/70 bg-card p-2 text-xs transition-colors hover:border-primary/50">
                 <span className="inline-flex items-center gap-1.5">
                   <Moon className="size-3 text-chabad" />
-                  <span>Lunar Phase Discs</span>
+                  <span>Moon Phases (3rd–14th Night)</span>
                 </span>
                 <input
                   type="checkbox"

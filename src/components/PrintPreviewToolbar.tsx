@@ -129,14 +129,14 @@ export function PrintPreviewToolbar({
               <h2 className="font-display text-sm font-semibold text-foreground sm:text-base">
                 Print-Preview &amp; PDF Export Toolbar
               </h2>
-              <span className="rounded-full bg-primary/10 px-2 py-0.5 font-mono text-[10px] font-bold uppercase text-primary tabular-nums">
-                {selectedCount} of {totalPages} {totalPages === 1 ? 'Page' : 'Pages'} Selected
+              <span className="font-mono text-xs font-semibold text-primary tabular-nums">
+                · {selectedCount}/{totalPages} {totalPages === 1 ? 'Page' : 'Pages'}
               </span>
               {previewMode !== 'pages' && (
                 <button
                   type="button"
                   onClick={() => onChangePreviewMode('pages')}
-                  className="inline-flex cursor-pointer items-center gap-1 rounded-md bg-accent px-2 py-0.5 text-[11px] font-semibold text-primary hover:bg-primary/15"
+                  className="inline-flex min-h-[30px] cursor-pointer items-center gap-1 rounded-md bg-accent px-2 py-0.5 text-[11px] font-semibold text-primary hover:bg-primary/15 whitespace-nowrap"
                 >
                   <Eye className="size-3" />
                   <span>Switch to Sheet View</span>
@@ -257,10 +257,10 @@ export function PrintPreviewToolbar({
         </div>
       )}
 
-      {/* Second Row: Margin Controls + Page Range Controls + Paper/Bleed Quick Controls */}
-      <div className="mt-3 grid gap-3 lg:grid-cols-12">
+      {/* Second Row: Margin Controls + Page Range Controls separated by hairline divider */}
+      <div className="mt-3 grid gap-4 pt-1 lg:grid-cols-12 lg:divide-x lg:divide-border/70">
         {/* Column 1: Margin Adjustment (5 cols on lg) */}
-        <div className="flex flex-col justify-between gap-2 rounded-xl border border-border bg-muted/25 p-2.5 lg:col-span-5">
+        <div className="flex flex-col justify-between gap-2.5 lg:col-span-5 lg:pr-4">
           <div className="flex items-center justify-between gap-2">
             <span className="inline-flex items-center gap-1.5 text-xs font-semibold text-foreground">
               <Ruler className="size-3.5 text-primary" />
@@ -330,7 +330,7 @@ export function PrintPreviewToolbar({
         </div>
 
         {/* Column 2: Page Range Selector for Export (7 cols on lg) */}
-        <div className="flex flex-col justify-between gap-2 rounded-xl border border-border bg-muted/25 p-2.5 lg:col-span-7">
+        <div className="flex flex-col justify-between gap-2.5 border-t border-border/70 pt-3 lg:col-span-7 lg:border-t-0 lg:pl-4 lg:pt-0">
           <div className="flex flex-wrap items-center justify-between gap-2">
             <div className="flex items-center gap-1.5">
               <Layers className="size-3.5 text-primary" />

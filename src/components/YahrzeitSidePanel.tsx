@@ -561,7 +561,7 @@ export function YahrzeitSidePanel({
                   {calculatedCurrentOccurrence.formattedDate}
                 </p>
                 <p className="mt-0.5 text-[11px] text-muted-foreground">
-                  🕯️ Memorial candle lighting begins sunset on <strong className="text-foreground">{calculatedCurrentOccurrence.eveFormattedDate}</strong>; Kaddish observed through nightfall of <strong className="text-foreground">{calculatedCurrentOccurrence.weekdayName}</strong>.
+                  Memorial candle lighting begins sunset on <strong className="text-foreground">{calculatedCurrentOccurrence.eveFormattedDate}</strong>; Kaddish observed through nightfall of <strong className="text-foreground">{calculatedCurrentOccurrence.weekdayName}</strong>.
                 </p>
               </div>
             )}
@@ -775,19 +775,19 @@ export function YahrzeitSidePanel({
             </div>
             <ul className="mt-2 flex flex-col gap-2 text-[11px] leading-relaxed text-foreground/90">
               <li>
-                🕯️ <strong>24-Hour Candle:</strong> Lit on the evening before the Yahrzeit at sunset. It is customary to let it burn continuously for 24 hours without extinguishing.
+                <strong>24-Hour Candle:</strong> Lit on the evening before the Yahrzeit at sunset. It is customary to let it burn continuously for 24 hours without extinguishing.
               </li>
               <li>
-                📖 <strong>Mourner’s Kaddish:</strong> Recited at all three prayer services (Maariv, Shacharit, and Mincha) on the day of the Yahrzeit.
+                <strong>Mourner’s Kaddish:</strong> Recited at all three prayer services (Maariv, Shacharit, and Mincha) on the day of the Yahrzeit.
               </li>
               <li>
-                📜 <strong>Mishnayot Study:</strong> The word <em>Mishnah</em> (משנה) has the same Hebrew letters as <em>Neshamah</em> (נשמה - soul). It is customary to study chapters of Mishnayot corresponding to the deceased person's Hebrew name.
+                <strong>Mishnayot Study:</strong> The word <em>Mishnah</em> (משנה) has the same Hebrew letters as <em>Neshamah</em> (נשמה - soul). It is customary to study chapters of Mishnayot corresponding to the deceased person&apos;s Hebrew name.
               </li>
               <li>
-                🪙 <strong>Tzedakah:</strong> Giving charity elevates the departed soul in the Heavenly realm.
+                <strong>Tzedakah:</strong> Giving charity elevates the departed soul in the Heavenly realm.
               </li>
               <li>
-                🍷 <strong>Kiddush / L’Chaim:</strong> Sponsoring a Kiddush on Shabbat enables the community to say a blessing and “L’Chaim” for the Aliyah of the Neshamah.
+                <strong>Kiddush / L’Chaim:</strong> Sponsoring a Kiddush on Shabbat enables the community to say a blessing and “L’Chaim” for the Aliyah of the Neshamah.
               </li>
             </ul>
           </div>

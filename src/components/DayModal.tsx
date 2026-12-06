@@ -185,7 +185,7 @@ export function DayModal({
       <div
         style={getThemeStyleVars(theme)}
         onClick={(e) => e.stopPropagation()}
-        className="max-h-[88vh] w-full max-w-lg overflow-y-auto rounded-t-3xl border border-border bg-card p-5 pb-8 text-foreground shadow-2xl sm:max-h-[90vh] sm:rounded-2xl sm:p-6"
+        className="max-h-[88vh] w-full max-w-lg overflow-y-auto rounded-t-3xl border border-border bg-card p-5 pb-[max(2rem,env(safe-area-inset-bottom))] text-foreground shadow-2xl sm:max-h-[90vh] sm:rounded-2xl sm:p-6"
       >
         {/* Mobile Bottom-Sheet Drag Handle */}
         <div className="mx-auto mb-3 h-1.5 w-12 rounded-full bg-border sm:hidden" />
@@ -200,10 +200,12 @@ export function DayModal({
               <p dir="rtl" className="text-xs font-medium text-muted-foreground">
                 {day.hebrewGematriya}
               </p>
-              {day.lunarPhase && (
+              {day.lunarPhase && day.lunarPhase.isKiddushLevanaWindow && (
                 <span className="inline-flex items-center gap-1.5 rounded-md border border-border bg-muted/40 px-2 py-0.5 text-[11px] font-medium text-foreground">
                   <MoonPhaseDisc phase={day.lunarPhase} className="size-3.5 text-primary" />
-                  <span>{day.lunarPhase.label}</span>
+                  <span>
+                    Night {day.hebrewDay} · {day.lunarPhase.label}
+                  </span>
                   <span dir="rtl" className="text-[10px] text-muted-foreground">
                     · {day.lunarPhase.heLabel}
                   </span>
@@ -332,7 +334,10 @@ export function DayModal({
                   <p className="font-medium text-primary">{day.jewishInfo.birkatHaChodesh}</p>
                 )}
                 {day.jewishInfo.kiddushLevana && (
-                  <p className="font-medium text-chabad">{day.jewishInfo.kiddushLevana}</p>
+                  <p className="font-medium text-chabad">
+                    <strong className="text-foreground">Kiddush Levana:</strong>{' '}
+                    {day.jewishInfo.kiddushLevana}
+                  </p>
                 )}
                 {day.jewishInfo.chitas && (
                   <p>
@@ -452,13 +457,15 @@ export function DayModal({
                   >
                     <div>
                       <span>
-                        {ev.category === 'yahrzeit'
-                          ? '🕯️ Yahrzeit:'
-                          : ev.category === 'birthday'
-                          ? '🎉 Hebrew Birthday:'
-                          : ev.category === 'anniversary'
-                          ? '💍 Anniversary:'
-                          : '📌 Commemoration:'}{' '}
+                        <span className="font-semibold text-chabad">
+                          {ev.category === 'yahrzeit'
+                            ? 'Yahrzeit ·'
+                            : ev.category === 'birthday'
+                            ? 'Hebrew Birthday ·'
+                            : ev.category === 'anniversary'
+                            ? 'Anniversary ·'
+                            : 'Commemoration ·'}
+                        </span>{' '}
                         <strong className="text-foreground">{ev.title}</strong>
                       </span>
                       {ev.notes && (

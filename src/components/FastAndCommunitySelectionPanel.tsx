@@ -478,18 +478,15 @@ export function FastAndCommunitySelectionPanel({
           </p>
         </div>
 
-        <div className="flex shrink-0 items-center gap-1.5">
-          <span className="rounded-full bg-amber-500/15 px-2 py-0.5 font-mono text-[10.5px] font-semibold tabular-nums text-amber-800 dark:text-amber-300">
-            {activeFastsCount} fasts
-          </span>
-          <span className="rounded-full bg-primary/12 px-2 py-0.5 font-mono text-[10.5px] font-semibold tabular-nums text-primary">
-            {activeCommunityCount} events
+        <div className="flex shrink-0 items-center gap-2">
+          <span className="font-mono text-[11px] font-medium tabular-nums text-muted-foreground">
+            {activeFastsCount} fasts · {activeCommunityCount} events
           </span>
           <button
             type="button"
             onClick={() => setCollapsed((v) => !v)}
             aria-label={collapsed ? 'Expand selection panel' : 'Collapse selection panel'}
-            className="cursor-pointer rounded-md p-1 text-muted-foreground hover:bg-accent hover:text-foreground"
+            className="inline-flex min-h-[36px] min-w-[36px] cursor-pointer items-center justify-center rounded-md text-muted-foreground hover:bg-accent hover:text-foreground"
           >
             {collapsed ? <ChevronDown className="size-4" /> : <ChevronUp className="size-4" />}
           </button>
@@ -581,7 +578,7 @@ export function FastAndCommunitySelectionPanel({
 
           {/* SECTION 1: Minor Jewish Fast Days Selection */}
           {(activeView === 'both' || activeView === 'fasts') && (
-            <div className="flex flex-col gap-3 rounded-xl border border-border bg-background p-3.5">
+            <div className="flex flex-col gap-3 border-t border-border/70 pt-3.5">
               <div className="flex flex-wrap items-center justify-between gap-2">
                 <div>
                   <h3 className="flex items-center gap-1.5 text-xs font-semibold text-foreground">
@@ -669,7 +666,7 @@ export function FastAndCommunitySelectionPanel({
 
           {/* SECTION 2: Custom Community Events Selection */}
           {(activeView === 'both' || activeView === 'community') && (
-            <div className="flex flex-col gap-3 rounded-xl border border-border bg-background p-3.5">
+            <div className="flex flex-col gap-3 border-t border-border/70 pt-3.5">
               <div className="flex flex-wrap items-center justify-between gap-2">
                 <div>
                   <h3 className="flex items-center gap-1.5 text-xs font-semibold text-foreground">

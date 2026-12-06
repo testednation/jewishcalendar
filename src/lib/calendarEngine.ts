@@ -1,12 +1,17 @@
 import {
   HDate,
   Location,
-  Zmanim,
   HebrewCalendar,
   Molad,
   flags,
   getHolidaysOnDate,
 } from '@hebcal/core';
+import {
+  calculateCoreDayZmanim,
+  fetchBrowserGeolocation,
+  queryGeolocationPermission,
+  type GeoTelemetry,
+} from './zmanimEngine';
 
 export interface CalendarLocation {
   id: string;
@@ -502,6 +507,7 @@ export interface DayJewishInfo {
   omer?: string;
   birkatHaChodesh?: string;
   kiddushLevana?: string;
+  kiddushLevanaCompact?: string;
   chitas?: string;
   hayomYom?: string;
   dafYomi?: string;
@@ -531,6 +537,7 @@ export interface LunarPhaseInfo {
   illuminationPct: number;
   ageFraction: number;
   isKeyPhase: boolean;
+  isKiddushLevanaWindow: boolean;
 }
 
 export interface CalendarDay {
@@ -933,81 +940,7 @@ function computeDayZmanim(
   isYomTovToday: boolean,
   isYomTovTomorrow: boolean
 ): DayZmanim {
-  const z = new Zmanim(loc, date, settings.useElevation);
-  const safe = (d: Date | null | undefined) => (isValidDate(d) ? d : null);
-  const weekday = date.getDay();
-  const isFriday = weekday === 5;
-  const isSaturday = weekday === 6;
-
-  const isBaalHaTanya = settings.zmanimProfile === 'chabad';
-
-  const alot = safe(isBaalHaTanya ? z.alosBaalHatanya() : z.alotHaShachar72());
-  const misheyakir = safe(z.misheyakir());
-  const sunrise = safe(z.sunrise());
-  const sofZmanShmaMGA = safe(z.sofZmanShmaMGA());
-  const sofZmanShma = safe(isBaalHaTanya ? z.sofZmanShmaBaalHatanya() : z.sofZmanShma());
-  const sofZmanTfilla = safe(isBaalHaTanya ? z.sofZmanTfilaBaalHatanya() : z.sofZmanTfilla());
-  const chatzot = safe(z.chatzot());
-  const minchaGedola = safe(isBaalHaTanya ? z.minchaGedolaBaalHatanya() : z.minchaGedola());
-  const minchaKetana = safe(isBaalHaTanya ? z.minchaKetanaBaalHatanya() : z.minchaKetana());
-  const plagHaMincha = safe(isBaalHaTanya ? z.plagHaminchaBaalHatanya() : z.plagHaMincha());
-  const sunset = safe(z.sunset());
-  const tzeit = safe(z.sunsetOffset(settings.tzeitMinutes));
-  const rabbeinuTam = safe(z.sunsetOffset(72));
-
-  const candleMins =
-    loc.getIsrael() && (loc.getShortName() ?? '').toLowerCase().includes('jerusalem') && settings.candleMinutes === 18
-      ? 40
-      : settings.candleMinutes;
-
-  let candleLighting: Date | null = null;
-  let candleLightingType: 'before-sunset' | 'after-nightfall' | null = null;
-
-  if (isFriday || (isYomTovTomorrow && !isYomTovToday && !isSaturday)) {
-    candleLighting = safe(z.sunsetOffset(-candleMins));
-    candleLightingType = 'before-sunset';
-  } else if (isYomTovTomorrow && (isYomTovToday || isSaturday)) {
-    // Second night of Yom Tov or Motzei Shabbat entering Yom Tov: light candles from an existing flame after nightfall (tzeit)
-    candleLighting = tzeit;
-    candleLightingType = 'after-nightfall';
-  }
-
-  let havdalah: Date | null = null;
-  let havdalahType: 'shabbat' | 'yom-tov' | 'yaknahaz' | null = null;
-
-  if (isYomTovToday && !isYomTovTomorrow && !isFriday) {
-    // Conclusion of Yom Tov (Motzei Yom Tov / Motzei Yom Kippur) on a weekday or Saturday
-    havdalah = tzeit;
-    havdalahType = 'yom-tov';
-  } else if (isSaturday && !isYomTovToday && isYomTovTomorrow) {
-    // Motzei Shabbat entering Yom Tov (Yaknahaz: Havdalah recited within Yom Tov Kiddush after nightfall)
-    havdalah = tzeit;
-    havdalahType = 'yaknahaz';
-  } else if (isSaturday && !isYomTovToday && !isYomTovTomorrow) {
-    // Regular Motzei Shabbat
-    havdalah = tzeit;
-    havdalahType = 'shabbat';
-  }
-
-  return {
-    alot,
-    misheyakir,
-    sunrise,
-    sofZmanShmaMGA,
-    sofZmanShma,
-    sofZmanTfilla,
-    chatzot,
-    minchaGedola,
-    minchaKetana,
-    plagHaMincha,
-    sunset,
-    tzeit,
-    rabbeinuTam,
-    candleLighting,
-    candleLightingType,
-    havdalah,
-    havdalahType,
-  };
+  return calculateCoreDayZmanim(loc, date, settings, isYomTovToday, isYomTovTomorrow);
 }
 
 const TEHILLIM_MONTHLY_RANGES: Record<number, string> = {
@@ -1147,11 +1080,41 @@ function computeDayJewishInfo(
     info.birkatHaChodesh = 'Shabbat Mevarchim · Birkat HaChodesh';
   }
 
-  if (hd.getDate() >= 3 && hd.getDate() <= 14 && hMonth !== 7) {
-    info.kiddushLevana = 'Kiddush Levana window (Days 3–14)';
+  const hDayNum = hd.getDate();
+  if (hDayNum >= 3 && hDayNum <= 14) {
+    if (hMonth === 7 && hDayNum <= 10) {
+      // Tishrei: custom is to wait until Motzei Yom Kippur
+      info.kiddushLevana = 'Kiddush Levana deferred until Motzei Yom Kippur (11 Tishrei)';
+      info.kiddushLevanaCompact = 'Kiddush Levana after Yom Kippur';
+    } else if (hMonth === 5 && hDayNum <= 9) {
+      // Av: custom is to wait until after Tisha B'Av
+      info.kiddushLevana = "Kiddush Levana deferred until after Tisha B'Av (10 Av)";
+      info.kiddushLevanaCompact = "Kiddush Levana after Tisha B'Av";
+    } else if (hDayNum === 14) {
+      info.kiddushLevana = 'Kiddush Levana Reminder · Last night (14th night of month)';
+      info.kiddushLevanaCompact = 'Last night: Kiddush Levana';
+    } else if (hMonth === 7 && hDayNum === 11) {
+      info.kiddushLevana = 'Kiddush Levana Reminder · Opens tonight (after Yom Kippur)';
+      info.kiddushLevanaCompact = 'Kiddush Levana begins';
+    } else if (hMonth === 5 && hDayNum === 10) {
+      info.kiddushLevana = "Kiddush Levana Reminder · Opens tonight (after Tisha B'Av)";
+      info.kiddushLevanaCompact = 'Kiddush Levana begins';
+    } else if (hDayNum === 3) {
+      info.kiddushLevana = 'Kiddush Levana Reminder · 3rd night (earliest; 7-day custom starts 7th)';
+      info.kiddushLevanaCompact = 'Kiddush Levana (3rd night)';
+    } else if (hDayNum === 7) {
+      info.kiddushLevana = 'Kiddush Levana Reminder · 7th night (Ashkenazi/Chabad earliest)';
+      info.kiddushLevanaCompact = 'Kiddush Levana (7th night)';
+    } else if (date.getDay() === 6) {
+      info.kiddushLevana = `Kiddush Levana Reminder · Motzei Shabbat (Night ${hDayNum} of 14)`;
+      info.kiddushLevanaCompact = 'Kiddush Levana · Motzei Shabbat';
+    } else {
+      info.kiddushLevana = `Kiddush Levana Reminder (Night ${hDayNum} of 14)`;
+      info.kiddushLevanaCompact = `Kiddush Levana (Night ${hDayNum})`;
+    }
   }
 
-  if (settings.minhag === 'sefardi' && hMonth === 6 && hd.getDate() >= 2) {
+  if (settings.minhag === 'sefardi' && hMonth === 6 && hDayNum >= 2) {
     info.kiddushLevana = info.kiddushLevana
       ? `${info.kiddushLevana} · Selichot season`
       : 'Selichot season (Sephardi)';
@@ -1477,13 +1440,15 @@ export function formatMoladAnnouncement(molad: MoladInfo, hour12: boolean): stri
 
 export function computeLunarPhase(hebrewDay: number): LunarPhaseInfo {
   const synodicDays = 29.53059;
-  const normalizedDay = hebrewDay === 30 ? 0.2 : Math.max(0, hebrewDay - 1);
+  const isKiddushLevanaWindow = hebrewDay >= 3 && hebrewDay <= 14;
+  // Offset by ~0.5 day so evening moon visibility on Night 3 through Night 14 matches astronomical crescent-to-full arc
+  const normalizedDay = hebrewDay === 30 ? 0.2 : Math.max(0, hebrewDay - 0.5);
   const ageFraction = Math.max(0, Math.min(1, normalizedDay / synodicDays));
   const illuminationPct = Math.round(((1 - Math.cos(ageFraction * 2 * Math.PI)) / 2) * 100);
 
   let kind: LunarPhaseKind = 'waxing-crescent';
   let label = 'Waxing Crescent';
-  let shortLabel = 'Waxing';
+  let shortLabel = `Night ${hebrewDay}`;
   let heLabel = 'סהר מתמלא';
 
   if (hebrewDay === 1 || hebrewDay === 30) {
@@ -1494,7 +1459,7 @@ export function computeLunarPhase(hebrewDay: number): LunarPhaseInfo {
   } else if (hebrewDay >= 2 && hebrewDay <= 6) {
     kind = 'waxing-crescent';
     label = 'Waxing Crescent';
-    shortLabel = 'Waxing';
+    shortLabel = hebrewDay === 3 ? '3rd' : `Night ${hebrewDay}`;
     heLabel = 'סהר מתמלא';
   } else if (hebrewDay === 7 || hebrewDay === 8) {
     kind = 'first-quarter';
@@ -1504,12 +1469,12 @@ export function computeLunarPhase(hebrewDay: number): LunarPhaseInfo {
   } else if (hebrewDay >= 9 && hebrewDay <= 13) {
     kind = 'waxing-gibbous';
     label = 'Waxing Gibbous';
-    shortLabel = 'Waxing';
+    shortLabel = `Night ${hebrewDay}`;
     heLabel = 'ירח מתמלא';
   } else if (hebrewDay >= 14 && hebrewDay <= 16) {
     kind = 'full';
-    label = 'Full Moon';
-    shortLabel = 'Full Moon';
+    label = hebrewDay === 14 ? 'Full Moon (14th Night)' : 'Full Moon';
+    shortLabel = hebrewDay === 14 ? '14th' : 'Full Moon';
     heLabel = 'ירח מלא';
   } else if (hebrewDay >= 17 && hebrewDay <= 21) {
     kind = 'waning-gibbous';
@@ -1535,7 +1500,8 @@ export function computeLunarPhase(hebrewDay: number): LunarPhaseInfo {
     heLabel,
     illuminationPct,
     ageFraction,
-    isKeyPhase: hebrewDay === 1 || hebrewDay === 8 || hebrewDay === 15 || hebrewDay === 22,
+    isKeyPhase: hebrewDay === 3 || hebrewDay === 8 || hebrewDay === 14,
+    isKiddushLevanaWindow,
   };
 }
 
@@ -1965,12 +1931,12 @@ export function getStructuredEventsForDay(
     .map((ev) => {
       const prefix =
         ev.category === 'yahrzeit'
-          ? '🕯️ Yahrzeit:'
+          ? 'Yahrzeit:'
           : ev.category === 'birthday'
-          ? '🎉 Birthday:'
+          ? 'Birthday:'
           : ev.category === 'anniversary'
-          ? '💍 Anniversary:'
-          : '📌';
+          ? 'Anniversary:'
+          : 'Event:';
       return {
         id: `hebrew:${ev.id}`,
         kind: 'hebrew',
@@ -2183,42 +2149,52 @@ export function isAutoGeneratedOrgName(name: string): boolean {
   return /^Jewish Calendar of\s+/i.test(trimmed);
 }
 
-export async function detectUserGeoLocation(
+export interface DetailedGeoResult {
+  location: CalendarLocation | null;
+  telemetry: GeoTelemetry;
+}
+
+export async function detectUserGeoLocationDetailed(
   preferBrowserGps = true
-): Promise<CalendarLocation | null> {
+): Promise<DetailedGeoResult> {
+  const permissionState = await queryGeolocationPermission();
+  let gpsErrorMessage: string | null = null;
+
   // 1. Try browser Geolocation API first when available
-  if (preferBrowserGps && typeof navigator !== 'undefined' && navigator.geolocation) {
-    try {
-      const pos = await new Promise<GeolocationPosition>((resolve, reject) => {
-        navigator.geolocation.getCurrentPosition(resolve, reject, {
-          enableHighAccuracy: true,
-          timeout: 8000,
-          maximumAge: 60_000,
-        });
-      });
-      const latitude = Number(pos.coords.latitude.toFixed(4));
-      const longitude = Number(pos.coords.longitude.toFixed(4));
-      const elevation =
-        typeof pos.coords.altitude === 'number' && !Number.isNaN(pos.coords.altitude)
-          ? Math.max(0, Math.round(pos.coords.altitude))
-          : 0;
+  if (preferBrowserGps) {
+    const { fix, error } = await fetchBrowserGeolocation();
+    if (fix) {
+      const latitude = Number(fix.latitude.toFixed(4));
+      const longitude = Number(fix.longitude.toFixed(4));
+      const elevation = fix.altitudeMeters ?? 0;
       const [rev, tz] = await Promise.all([
         reverseGeocode(latitude, longitude),
         resolveTimezone(latitude, longitude),
       ]);
       const shortCity = rev.name.split(',')[0].trim();
       return {
-        id: 'geo-auto',
-        name: rev.name,
-        city: shortCity,
-        countryCode: rev.countryCode,
-        latitude,
-        longitude,
-        elevation,
-        tzid: tz,
+        location: {
+          id: 'geo-auto',
+          name: rev.name,
+          city: shortCity,
+          countryCode: rev.countryCode,
+          latitude,
+          longitude,
+          elevation,
+          tzid: tz,
+        },
+        telemetry: {
+          source: 'browser-gps',
+          accuracyMeters: fix.accuracyMeters,
+          altitudeMeters: fix.altitudeMeters,
+          detectedAt: fix.timestamp,
+          errorMessage: null,
+          permissionState: 'granted',
+        },
       };
-    } catch {
-      // Fall through to IP/timezone geolocation fallback
+    }
+    if (error) {
+      gpsErrorMessage = error.message;
     }
   }
 
@@ -2239,14 +2215,24 @@ export async function detectUserGeoLocation(
             ? data.timezone
             : await resolveTimezone(lat, lon);
         return {
-          id: 'geo-auto',
-          name: fullName || city,
-          city,
-          countryCode: (data.country_code || 'US').toUpperCase(),
-          latitude: lat,
-          longitude: lon,
-          elevation: 0,
-          tzid: tz,
+          location: {
+            id: 'geo-auto',
+            name: fullName || city,
+            city,
+            countryCode: (data.country_code || 'US').toUpperCase(),
+            latitude: lat,
+            longitude: lon,
+            elevation: 0,
+            tzid: tz,
+          },
+          telemetry: {
+            source: 'ip-fallback',
+            accuracyMeters: null,
+            altitudeMeters: null,
+            detectedAt: Date.now(),
+            errorMessage: gpsErrorMessage,
+            permissionState,
+          },
         };
       }
     }
@@ -2268,14 +2254,24 @@ export async function detectUserGeoLocation(
             ? tzCandidate
             : await resolveTimezone(data.latitude, data.longitude);
         return {
-          id: 'geo-auto',
-          name: [city, region, country].filter(Boolean).join(', '),
-          city,
-          countryCode: (data.country_code || 'US').toUpperCase(),
-          latitude: data.latitude,
-          longitude: data.longitude,
-          elevation: 0,
-          tzid: tz,
+          location: {
+            id: 'geo-auto',
+            name: [city, region, country].filter(Boolean).join(', '),
+            city,
+            countryCode: (data.country_code || 'US').toUpperCase(),
+            latitude: data.latitude,
+            longitude: data.longitude,
+            elevation: 0,
+            tzid: tz,
+          },
+          telemetry: {
+            source: 'ip-fallback',
+            accuracyMeters: null,
+            altitudeMeters: null,
+            detectedAt: Date.now(),
+            errorMessage: gpsErrorMessage,
+            permissionState,
+          },
         };
       }
     }
@@ -2289,14 +2285,42 @@ export async function detectUserGeoLocation(
     if (browserTz) {
       const matchingPreset = PRESET_LOCATIONS.find((p) => p.tzid === browserTz);
       if (matchingPreset) {
-        return { ...matchingPreset, id: 'geo-auto' };
+        return {
+          location: { ...matchingPreset, id: 'geo-auto' },
+          telemetry: {
+            source: 'timezone-fallback',
+            accuracyMeters: null,
+            altitudeMeters: null,
+            detectedAt: Date.now(),
+            errorMessage: gpsErrorMessage,
+            permissionState,
+          },
+        };
       }
     }
   } catch {
     // ignore
   }
 
-  return null;
+  return {
+    location: null,
+    telemetry: {
+      source: 'manual',
+      accuracyMeters: null,
+      altitudeMeters: null,
+      detectedAt: Date.now(),
+      errorMessage:
+        gpsErrorMessage ?? 'Unable to determine your location automatically.',
+      permissionState,
+    },
+  };
+}
+
+export async function detectUserGeoLocation(
+  preferBrowserGps = true
+): Promise<CalendarLocation | null> {
+  const { location } = await detectUserGeoLocationDetailed(preferBrowserGps);
+  return location;
 }
 
 // Export Functions: CSV, ICS, Print, PDF
@@ -2354,7 +2378,13 @@ export function generateCsvContent(
           day.hebrewDate,
           String(day.hebrewYear),
           day.holidays.map((h) => h.name).join('; '),
-          [day.jewishInfo.parsha, day.jewishInfo.omer].filter(Boolean).join('; '),
+          [
+            day.jewishInfo.parsha,
+            day.jewishInfo.omer,
+            day.jewishInfo.kiddushLevanaCompact ?? day.jewishInfo.kiddushLevana,
+          ]
+            .filter(Boolean)
+            .join('; '),
           fmt(day.zmanim.alot),
           fmt(day.zmanim.misheyakir),
           fmt(day.zmanim.sunrise),

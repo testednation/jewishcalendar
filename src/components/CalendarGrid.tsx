@@ -430,6 +430,21 @@ export function DayCell({
     (jewishOptions?.pirkeiAvot ?? true) && day.jewishInfo.pirkeiAvot,
     (jewishOptions?.omer ?? true) && day.jewishInfo.omer,
     (jewishOptions?.birkatHaChodesh ?? true) && day.jewishInfo.birkatHaChodesh,
+    (jewishOptions?.kiddushLevana ?? true) &&
+      (day.jewishInfo.kiddushLevanaCompact ?? day.jewishInfo.kiddushLevana),
+    jewishOptions?.dafYomi && day.jewishInfo.dafYomi,
+    jewishOptions?.rambam && day.jewishInfo.rambam,
+    jewishOptions?.chitas && day.jewishInfo.chitas,
+  ]
+    .filter(Boolean)
+    .join(' · ');
+
+  const infoTooltip = [
+    (jewishOptions?.parsha ?? true) && day.jewishInfo.parsha,
+    (jewishOptions?.pirkeiAvot ?? true) && day.jewishInfo.pirkeiAvot,
+    (jewishOptions?.omer ?? true) && day.jewishInfo.omer,
+    (jewishOptions?.birkatHaChodesh ?? true) && day.jewishInfo.birkatHaChodesh,
+    (jewishOptions?.kiddushLevana ?? true) && day.jewishInfo.kiddushLevana,
     jewishOptions?.dafYomi && day.jewishInfo.dafYomi,
     jewishOptions?.rambam && day.jewishInfo.rambam,
     jewishOptions?.chitas && day.jewishInfo.chitas,
@@ -525,11 +540,11 @@ export function DayCell({
           // ignore invalid drag payload
         }
       }}
-      className={`group relative flex ${cellHeightClass} cursor-pointer flex-col gap-0.5 bg-card p-1.5 text-left transition-colors hover:bg-accent/50 focus-visible:z-10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring sm:p-2 ${
-        day.isSaturday ? 'bg-muted/45' : ''
-      } ${isYomTov ? 'bg-primary/[0.05]' : ''} ${
-        effectiveHasYahrzeit ? 'bg-candle/[0.06] ring-1 ring-inset ring-candle/40' : ''
-      } ${day.isToday ? 'ring-2 ring-inset ring-primary/60' : ''} ${
+      className={`group relative flex ${cellHeightClass} cursor-pointer flex-col gap-0.5 bg-card p-1.5 text-left transition-colors hover:bg-accent/45 focus-visible:z-10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring sm:p-2 ${
+        day.isSaturday ? 'bg-muted/35' : ''
+      } ${isYomTov ? 'bg-primary/[0.04]' : ''} ${
+        effectiveHasYahrzeit ? 'bg-candle/[0.05] ring-1 ring-inset ring-candle/35' : ''
+      } ${day.isToday ? 'bg-primary/[0.03] before:pointer-events-none before:absolute before:inset-x-0 before:top-0 before:h-0.5 before:bg-primary' : ''} ${
         cellDropActive ? 'ring-2 ring-inset ring-primary bg-primary/10' : ''
       }`}
     >
@@ -547,20 +562,24 @@ export function DayCell({
 
       <div className="relative flex items-center justify-between gap-1">
         <span
-          className={`font-mono text-[10.5px] font-semibold tabular-nums text-primary sm:text-[11px] ${
-            day.isToday ? 'underline decoration-2 underline-offset-2' : ''
+          className={`font-mono text-[11px] font-bold tabular-nums sm:text-xs ${
+            day.isToday
+              ? 'text-primary underline decoration-2 underline-offset-3'
+              : 'text-foreground/90'
           }`}
         >
           {day.gregDay}
         </span>
         <span className="inline-flex items-center gap-1 text-[8.5px] font-medium text-muted-foreground tabular-nums sm:text-[9.5px]">
           {effectiveHasYahrzeit && <Flame className="size-2.5 text-candle" />}
-          {(jewishOptions?.moonPhase ?? true) && (
+          {(jewishOptions?.moonPhase ?? true) && day.lunarPhase.isKiddushLevanaWindow && (
             <span
               className={`inline-flex items-center gap-0.5 ${
                 day.lunarPhase.isKeyPhase ? 'text-chabad font-semibold' : 'text-muted-foreground/85'
               }`}
-              title={`${day.lunarPhase.label} (${day.lunarPhase.illuminationPct}% lit)`}
+              title={`Night ${day.hebrewDay} · ${day.lunarPhase.label} (${day.lunarPhase.illuminationPct}% lit)${
+                day.jewishInfo.kiddushLevana ? ` · ${day.jewishInfo.kiddushLevana}` : ''
+              }`}
             >
               <MoonPhaseDisc
                 phase={day.lunarPhase}
@@ -586,14 +605,14 @@ export function DayCell({
       <div className="relative min-h-[12px] sm:min-h-[14px]">
         {holidayLine && (
           <span
-            className={`block truncate text-[9px] font-semibold leading-tight sm:text-[10px] ${
+            className={`block truncate text-[9px] font-semibold leading-tight sm:text-[10.5px] ${
               isYomTov
                 ? 'text-primary'
                 : hasVisibleFast
                 ? 'text-amber-700 dark:text-amber-300'
                 : isChabad
                 ? 'text-chabad'
-                : 'text-primary/75'
+                : 'text-primary/80'
             }`}
           >
             {holidayLine}
@@ -604,15 +623,18 @@ export function DayCell({
       {showFastTimes && (
         <span
           title={day.jewishInfo.fastDetails}
-          className="relative inline-flex max-w-full items-center gap-0.5 truncate rounded bg-amber-500/12 px-1 py-0.5 font-mono text-[8px] font-semibold leading-tight tabular-nums text-amber-800 ring-1 ring-inset ring-amber-500/30 dark:bg-amber-500/15 dark:text-amber-300 sm:text-[9px]"
+          className="relative inline-flex max-w-full items-center gap-1 truncate border-l-2 border-amber-500/75 pl-1.5 font-mono text-[8px] font-semibold leading-tight tabular-nums text-amber-800 dark:text-amber-300 sm:text-[9px]"
         >
-          <Clock className="size-2.5 shrink-0" />
+          <Clock className="size-2.5 shrink-0 opacity-85" />
           <span className="truncate">{day.jewishInfo.fastCompact ?? day.jewishInfo.fastDetails}</span>
         </span>
       )}
 
       {infoParts && (
-        <span className="relative hidden truncate text-[9.5px] font-medium leading-tight text-muted-foreground sm:block">
+        <span
+          title={infoTooltip}
+          className="relative hidden truncate text-[9.5px] font-medium leading-tight text-muted-foreground sm:block"
+        >
           {infoParts}
         </span>
       )}
@@ -717,16 +739,16 @@ export function DayCell({
                     ? `${item.label} — Drag up/down to change display priority in this day cell`
                     : item.label
                 }
-                className={`group/ev flex items-center justify-between gap-0.5 rounded px-1 py-0.5 text-[8px] leading-tight transition-all sm:text-[9px] ${
+                className={`group/ev flex items-center justify-between gap-1 border-l-2 py-0.5 pl-1.5 pr-1 text-[8px] leading-tight transition-colors sm:text-[9px] ${
                   isTopPriority
-                    ? 'bg-candle/12 font-semibold text-candle ring-1 ring-inset ring-candle/25'
-                    : 'bg-muted/70 font-medium text-foreground/85'
+                    ? 'border-candle bg-candle/[0.08] font-semibold text-candle'
+                    : 'border-primary/35 bg-muted/45 font-medium text-foreground/85'
                 } ${
                   canReorderInCell
-                    ? 'cursor-grab active:cursor-grabbing hover:ring-1 hover:ring-primary/50'
+                    ? 'cursor-grab active:cursor-grabbing hover:bg-accent/70'
                     : ''
                 } ${isDraggingThis ? 'opacity-40' : ''} ${
-                  isDragTarget ? 'ring-2 ring-primary bg-primary/15' : ''
+                  isDragTarget ? 'ring-1 ring-primary bg-primary/12' : ''
                 }`}
               >
                 <span className="flex min-w-0 items-center gap-0.5">
@@ -928,27 +950,29 @@ export function MonthCard({
       {showCropMarks && <CropMarksOverlay />}
 
       <div
-        className={`overflow-hidden rounded-2xl border border-border bg-card shadow-xs ${
+        className={`overflow-hidden rounded-xl border border-border bg-card shadow-2xs ${
           fitToPage ? 'flex h-full flex-1 flex-col' : ''
         }`}
       >
         <header className="flex flex-wrap items-center justify-between gap-3 border-b border-border px-4 py-3.5 sm:items-end sm:px-5 sm:py-4">
           <div>
-            <h3 className="font-display text-lg font-semibold tracking-tight text-primary sm:text-xl">
+            <h3 className="font-editorial text-xl font-semibold tracking-tight text-foreground sm:text-2xl">
               {month.name}{' '}
-              <span className="font-medium text-primary/75 tabular-nums">{month.gregYear}</span>
+              <span className="font-mono text-lg font-medium text-primary/80 tabular-nums sm:text-xl">
+                {month.gregYear}
+              </span>
             </h3>
-            <p className="mt-0.5 text-xs font-medium text-chabad">{month.hebrewLabel}</p>
+            <p className="mt-0.5 text-xs font-medium tracking-wide text-chabad">{month.hebrewLabel}</p>
           </div>
 
           {/* Mobile Grid vs Agenda View Toggle */}
-          <div className="inline-flex items-center rounded-lg border border-border bg-muted/50 p-0.5 sm:hidden print:hidden">
+          <div className="inline-flex items-center rounded-lg border border-border bg-muted/40 p-0.5 sm:hidden print:hidden">
             <button
               type="button"
               onClick={() => setMobileLayout('grid')}
-              className={`inline-flex min-h-[34px] items-center gap-1 rounded-md px-2.5 text-xs font-medium ${
+              className={`inline-flex min-h-[38px] items-center gap-1.5 rounded-md px-3 text-xs font-medium whitespace-nowrap ${
                 mobileLayout === 'grid'
-                  ? 'bg-card text-foreground shadow-xs'
+                  ? 'bg-card text-foreground shadow-2xs'
                   : 'text-muted-foreground'
               }`}
             >
@@ -958,9 +982,9 @@ export function MonthCard({
             <button
               type="button"
               onClick={() => setMobileLayout('agenda')}
-              className={`inline-flex min-h-[34px] items-center gap-1 rounded-md px-2.5 text-xs font-medium ${
+              className={`inline-flex min-h-[38px] items-center gap-1.5 rounded-md px-3 text-xs font-medium whitespace-nowrap ${
                 mobileLayout === 'agenda'
-                  ? 'bg-card text-foreground shadow-xs'
+                  ? 'bg-card text-foreground shadow-2xs'
                   : 'text-muted-foreground'
               }`}
             >
@@ -1077,11 +1101,11 @@ export function MonthCard({
                   }`}
                 >
                   <div className="flex items-center gap-3 min-w-0">
-                    <div className="flex size-10 shrink-0 flex-col items-center justify-center rounded-xl border border-border bg-background">
-                      <span className="text-[9px] font-semibold uppercase text-muted-foreground">
+                    <div className="flex w-10 shrink-0 flex-col items-center justify-center border-r border-border/70 pr-3">
+                      <span className="text-[9.5px] font-semibold uppercase tracking-wider text-muted-foreground">
                         {WEEKDAY_NAMES[day.weekday]}
                       </span>
-                      <span className="font-mono text-xs font-bold tabular-nums text-primary">
+                      <span className="font-mono text-sm font-bold tabular-nums text-primary">
                         {day.gregDay}
                       </span>
                     </div>
@@ -1090,10 +1114,10 @@ export function MonthCard({
                         <span className="text-xs font-semibold text-chabad">
                           {day.hebrewDate}
                         </span>
-                        {(jewishOptions?.moonPhase ?? true) && (
+                        {(jewishOptions?.moonPhase ?? true) && day.lunarPhase.isKiddushLevanaWindow && (
                           <span
-                            className="inline-flex items-center gap-0.5 text-[10px] text-muted-foreground"
-                            title={`${day.lunarPhase.label} (${day.lunarPhase.illuminationPct}%)`}
+                            className="inline-flex items-center gap-0.5 text-[10px] text-muted-foreground tabular-nums"
+                            title={`Night ${day.hebrewDay} · ${day.lunarPhase.label} (${day.lunarPhase.illuminationPct}%)`}
                           >
                             <MoonPhaseDisc phase={day.lunarPhase} className="size-3 text-chabad" />
                             <span>{day.lunarPhase.illuminationPct}%</span>
@@ -1108,8 +1132,14 @@ export function MonthCard({
                       <p className="mt-0.5 truncate text-[11px] text-muted-foreground">
                         {[
                           showFastTimes ? day.jewishInfo.fastDetails : undefined,
-                          day.jewishInfo.parsha,
-                          day.jewishInfo.omer,
+                          (jewishOptions?.parsha ?? true) ? day.jewishInfo.parsha : undefined,
+                          (jewishOptions?.omer ?? true) ? day.jewishInfo.omer : undefined,
+                          (jewishOptions?.birkatHaChodesh ?? true)
+                            ? day.jewishInfo.birkatHaChodesh
+                            : undefined,
+                          (jewishOptions?.kiddushLevana ?? true)
+                            ? (day.jewishInfo.kiddushLevanaCompact ?? day.jewishInfo.kiddushLevana)
+                            : undefined,
                           ...mergedEvents,
                         ]
                           .filter(Boolean)
@@ -1122,7 +1152,7 @@ export function MonthCard({
                   <div className="flex shrink-0 items-center gap-2">
                     <div className="flex flex-col items-end gap-0.5">
                       {showFastTimes && day.jewishInfo.fastCompact && (
-                        <span className="inline-flex items-center gap-1 rounded bg-amber-500/12 px-1.5 py-0.5 font-mono text-[10px] font-semibold tabular-nums text-amber-800 dark:bg-amber-500/15 dark:text-amber-300">
+                        <span className="inline-flex items-center gap-1 font-mono text-[10px] font-semibold tabular-nums text-amber-800 dark:text-amber-300">
                           <Clock className="size-3" />
                           <span>{day.jewishInfo.fastCompact}</span>
                         </span>
@@ -1179,8 +1209,8 @@ export function MonthCard({
             {WEEKDAY_NAMES.map((dayName, idx) => (
               <div
                 key={dayName}
-                className={`bg-muted/60 py-1.5 text-center text-[10px] font-semibold text-muted-foreground sm:py-2 sm:text-[11px] ${
-                  dayName === 'Sat' ? 'bg-muted' : ''
+                className={`bg-muted/55 py-1.5 text-center text-[10px] font-semibold uppercase tracking-wider text-muted-foreground sm:py-2 sm:text-[10.5px] ${
+                  dayName === 'Sat' ? 'bg-muted text-foreground/80' : ''
                 }`}
               >
                 {settings.bilingual ? `${dayName} · ${HEBREW_WEEKDAY_LETTERS[idx]}` : dayName}
@@ -1401,9 +1431,9 @@ export function CalendarMasthead({
   const { t } = useTranslation();
 
   return (
-    <header className="print-masthead mb-8 border-b border-border pb-7">
+    <header className="print-masthead mb-8 border-b-2 border-foreground/15 pb-6">
       {photoCalendar && customPhoto && (
-        <div className="mb-6 overflow-hidden rounded-2xl border border-border">
+        <div className="mb-6 overflow-hidden rounded-xl border border-border">
           <img
             src={customPhoto}
             alt="Calendar cover"
@@ -1414,26 +1444,26 @@ export function CalendarMasthead({
       )}
       <div className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
         <div>
-          <p className="text-xs font-semibold text-primary">
+          <p className="text-[11px] font-semibold uppercase tracking-widest text-primary">
             {t('calendar.title')} · {t('calendar.subtitle')}
             {settings.cycle === 'hebrew' ? ' · Tishrei–Elul Cycle' : ''}
           </p>
-          <h2 className="mt-1.5 font-display text-2xl font-semibold tracking-tight text-foreground sm:text-4xl">
+          <h2 className="mt-1.5 font-editorial text-2xl font-semibold tracking-tight text-foreground sm:text-4xl">
             {orgName.trim() || `Jewish Calendar of ${calendar.location.city}`}
           </h2>
         </div>
         <div className="text-sm text-muted-foreground sm:text-right">
-          <p className="font-display text-lg font-semibold tabular-nums text-primary">
+          <p className="font-mono text-xl font-bold tabular-nums text-primary sm:text-2xl">
             {settings.cycle === 'hebrew' ? `${calendar.year}–${calendar.year + 1}` : calendar.year}
           </p>
-          <p className="font-medium text-chabad">
+          <p className="mt-0.5 font-semibold tracking-wide text-chabad">
             {t('cal.hebrewYear')} {calendar.hebrewYearLabel}
           </p>
         </div>
       </div>
 
       <div className="mt-4 flex flex-wrap items-center gap-x-2 gap-y-1 text-xs text-muted-foreground sm:text-sm">
-        <span className="font-medium text-primary">{calendar.location.name}</span>
+        <span className="font-semibold text-foreground">{calendar.location.name}</span>
         <span aria-hidden="true">·</span>
         <span>{calendar.location.tzid.replace(/_/g, ' ')}</span>
         <span aria-hidden="true">·</span>
@@ -1442,7 +1472,7 @@ export function CalendarMasthead({
         </span>
       </div>
 
-      <p className="mt-3 max-w-2xl text-xs leading-relaxed text-muted-foreground">
+      <p className="mt-2.5 max-w-2xl text-xs leading-relaxed text-muted-foreground">
         Candle lighting {settings.candleMinutes} min before sunset · Havdalah and Tzeit HaKochavim{' '}
         {settings.tzeitMinutes} min after sunset
         {settings.useElevation ? ' · Elevation-adjusted times' : ''} · Zmanim follow{' '}
@@ -1479,7 +1509,7 @@ export function CalendarLegend({ calendar }: { calendar: GeneratedCalendar }) {
       </span>
       <span className="inline-flex items-center gap-1.5">
         <Moon className="size-3.5 text-chabad" />
-        <span>Lunar Cycle / Moon Phase</span>
+        <span>Moon Phases (3rd–14th Night · Kiddush Levana)</span>
       </span>
       <span className="ml-auto hidden sm:inline">
         {t('cal.legend.timesLocal')} {calendar.location.name}

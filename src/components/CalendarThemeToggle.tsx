@@ -269,14 +269,8 @@ export function CalendarThemeToggle({
             {resolvedActiveTheme?.name || 'Theme'}
           </span>
 
-          {resolvedActiveTheme?.badgeLabel && (
-            <span className="hidden rounded-full bg-primary/10 px-1.5 py-0.2 text-[10px] font-medium text-primary sm:inline-block">
-              {resolvedActiveTheme.badgeLabel}
-            </span>
-          )}
-
-          <span className="text-[10px] text-muted-foreground">
-            ({currentIndex + 1}/{themes.length})
+          <span className="hidden font-mono text-[10px] tabular-nums text-muted-foreground sm:inline">
+            {currentIndex + 1}/{themes.length}
           </span>
         </button>
 
@@ -372,11 +366,11 @@ function ThemePopoverContent({
     >
       {/* Popover Header */}
       <div className="flex items-center justify-between border-b border-border pb-2.5">
-        <div className="flex items-center gap-1.5">
+        <div className="flex items-center gap-2">
           <Palette className="size-4 text-primary" />
           <h4 className="text-xs font-bold text-foreground">Calendar Color Themes</h4>
-          <span className="rounded-full bg-muted px-1.5 py-0.5 text-[10px] font-semibold text-muted-foreground">
-            {totalThemesCount} themes
+          <span className="font-mono text-[11px] font-medium tabular-nums text-muted-foreground">
+            · {totalThemesCount}
           </span>
         </div>
 
@@ -384,7 +378,7 @@ function ThemePopoverContent({
           type="button"
           onClick={onRandomTheme}
           title="Pick a random theme"
-          className="inline-flex cursor-pointer items-center gap-1 rounded-md px-2 py-1 text-[11px] font-medium text-primary transition-colors hover:bg-primary/10"
+          className="inline-flex min-h-[34px] cursor-pointer items-center gap-1 rounded-md px-2 py-1 text-[11px] font-medium text-primary transition-colors hover:bg-primary/10"
         >
           <Shuffle className="size-3" />
           <span>Random</span>
@@ -392,25 +386,25 @@ function ThemePopoverContent({
       </div>
 
       {/* Quick Search Input */}
-      <div className="relative mt-2">
+      <div className="relative mt-2.5">
         <Search className="pointer-events-none absolute left-2.5 top-1/2 size-3.5 -translate-y-1/2 text-muted-foreground" />
         <input
           type="text"
           value={searchQuery}
           onChange={(e) => setSearchQuery(e.target.value)}
           placeholder="Search 68+ themes (e.g. Jerusalem, Gold, Bauhaus, Pesach)…"
-          className="h-8 w-full rounded-lg border border-border bg-background pl-8 pr-2.5 text-[11px] text-foreground placeholder:text-muted-foreground focus:border-primary focus:outline-none"
+          className="h-9 w-full rounded-lg border border-border bg-background pl-8 pr-2.5 text-xs text-foreground placeholder:text-muted-foreground focus:border-primary focus:outline-none"
         />
       </div>
 
       {/* Category Tabs */}
-      <div className="mt-2 flex gap-1 overflow-x-auto pb-1.5">
+      <div className="mt-2.5 flex gap-1 overflow-x-auto pb-1.5">
         {categories.map((cat) => (
           <button
             key={cat.id}
             type="button"
             onClick={() => onSelectCategory(cat.id)}
-            className={`cursor-pointer rounded-lg px-2 py-1 text-[11px] font-medium transition-colors whitespace-nowrap shrink-0 ${
+            className={`min-h-[32px] cursor-pointer rounded-lg px-2.5 py-1 text-[11px] font-medium transition-colors whitespace-nowrap shrink-0 ${
               selectedCategory === cat.id
                 ? 'bg-primary text-primary-foreground shadow-2xs font-semibold'
                 : 'bg-muted/50 text-muted-foreground hover:bg-accent hover:text-foreground'
@@ -437,29 +431,26 @@ function ThemePopoverContent({
                   : 'border-border/70 bg-card hover:border-primary/40 hover:bg-accent/60'
               }`}
             >
-              <div className="flex items-center gap-2 min-w-0">
-                {/* Visual Swatch Pill */}
-                <div className="flex items-center gap-0.5 shrink-0 rounded-full border border-border bg-background p-1 shadow-2xs">
+              <div className="flex items-center gap-2.5 min-w-0">
+                <div className="flex items-center gap-1 shrink-0">
                   <span
-                    className="size-3.5 rounded-full border border-black/15 shadow-2xs"
+                    className="size-3.5 rounded-full border border-black/15"
                     style={{ background: th.tokens.primary }}
                   />
                   <span
-                    className="size-2.5 rounded-full border border-black/15 shadow-2xs"
+                    className="size-2.5 rounded-full border border-black/15"
                     style={{ background: th.tokens.chabad }}
                   />
                   <span
-                    className="size-2 rounded-full border border-black/15 shadow-2xs"
+                    className="size-2 rounded-full border border-black/15"
                     style={{ background: th.tokens.candle }}
                   />
                 </div>
 
                 <div className="min-w-0">
-                  <div className="flex items-center gap-1.5">
-                    <span className="truncate text-xs font-semibold text-foreground">
-                      {th.name}
-                    </span>
-                  </div>
+                  <span className="block truncate text-xs font-semibold text-foreground">
+                    {th.name}
+                  </span>
                   <span className="block truncate text-[10px] text-muted-foreground">
                     {th.badgeLabel || th.category}
                   </span>
@@ -467,12 +458,10 @@ function ThemePopoverContent({
               </div>
 
               {isActive ? (
-                <div className="flex size-5 shrink-0 items-center justify-center rounded-full bg-primary text-primary-foreground">
-                  <Check className="size-3 stroke-[2.5]" />
-                </div>
+                <Check className="size-4 shrink-0 text-primary" />
               ) : (
                 <span className="text-[10px] text-muted-foreground opacity-0 transition-opacity group-hover:opacity-100">
-                  Select
+                  Apply
                 </span>
               )}
             </button>

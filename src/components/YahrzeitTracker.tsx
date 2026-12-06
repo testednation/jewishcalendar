@@ -149,10 +149,10 @@ export function YahrzeitTracker({
               onChange={(e) => setCategory(e.target.value as PersonalHebrewEvent['category'])}
               className="mt-1 h-8 w-full rounded-lg border border-border bg-background px-2 text-xs font-medium outline-none focus:ring-2 focus:ring-ring"
             >
-              <option value="yahrzeit">🕯️ Yahrzeit (Passing)</option>
-              <option value="birthday">🎉 Hebrew Birthday</option>
-              <option value="anniversary">💍 Anniversary</option>
-              <option value="community">📌 Community Event</option>
+              <option value="yahrzeit">Yahrzeit (Passing)</option>
+              <option value="birthday">Hebrew Birthday</option>
+              <option value="anniversary">Anniversary</option>
+              <option value="community">Community Event</option>
             </select>
           </div>
 

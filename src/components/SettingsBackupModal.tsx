@@ -191,10 +191,12 @@ export function SettingsBackupModal({
                   <span>{currentBackup.personalEvents.personalHebrewEvents.length} Yahrzeits</span>
                 </div>
                 <div className="flex items-center gap-1.5">
-                  <span>📌 {currentBackup.personalEvents.customEvents.length} Custom Events</span>
+                  <Calendar className="size-3 text-primary" />
+                  <span>{currentBackup.personalEvents.customEvents.length} Custom Events</span>
                 </div>
                 <div className="flex items-center gap-1.5">
-                  <span>🏷️ {currentBackup.sponsors.list.length} Sponsor Ads</span>
+                  <Sparkles className="size-3 text-chabad" />
+                  <span>{currentBackup.sponsors.list.length} Sponsor Ads</span>
                 </div>
               </div>
             </div>
@@ -329,7 +331,7 @@ export function SettingsBackupModal({
               <div className="flex items-center justify-between">
                 <span className="text-muted-foreground">Auto-save Status:</span>
                 <span className="inline-flex items-center gap-1 font-semibold text-emerald-600 dark:text-emerald-400">
-                  <span className="size-2 rounded-full bg-emerald-500 animate-pulse" />
+                  <Check className="size-3.5" />
                   <span>{autoSaveEnabled ? 'Active & Synced' : 'Paused'}</span>
                 </span>
               </div>
