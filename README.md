@@ -1,3 +1,5 @@
+<p align="left"><img src="assets/icon.png" width="96" alt="jewishcalendar icon"></p>
+
 # Luach — Jewish Year Calendar & Zmanim Studio (jewishcalendar)
 
 Generate, customize, and export print-ready Jewish and Chabad yearly
@@ -31,3 +33,5 @@ npm run lint
 ```
 
 Built with React, TypeScript, Vite, and Tailwind CSS.
+
+**Mirrors:** [GitHub](https://github.com/testednation/jewishcalendar) · [GitLab](https://gitlab.com/ibay770/jewishcalendar) · [GitFlic](https://gitflic.ru/project/ibay770/jewishcalendar)
