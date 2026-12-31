@@ -40,6 +40,7 @@ import {
   formatDurationMinutes,
   formatZmanClock,
 } from '../lib/zmanimEngine';
+import { useSimpleMode } from '../context/SimpleModeContext';
 
 const PROFILE_OPTIONS: { id: ZmanimProfileType; label: string; shortLabel: string }[] = [
   { id: 'chabad', label: 'Baal HaTanya / Chabad', shortLabel: 'Baal HaTanya' },
@@ -94,6 +95,7 @@ export function TodayZmanimView({
   onToggleElevation?: (useElevation: boolean) => void;
   onToggleHour12?: (hour12: boolean) => void;
 }) {
+  const { simpleMode } = useSimpleMode();
   const allDays = useMemo(
     () =>
       calendar.months.flatMap((m) =>
@@ -258,6 +260,178 @@ export function TodayZmanimView({
   const arcTheta = Math.PI * (1 - progressClamped / 100);
   const sunX = 150 + 124 * Math.cos(arcTheta);
   const sunY = 74 - 54 * Math.sin(arcTheta);
+
+  if (simpleMode) {
+    const simpleDateHeading = new Intl.DateTimeFormat('en-US', {
+      weekday: 'long',
+      month: 'long',
+      day: 'numeric',
+      year: 'numeric',
+    }).format(selectedDate);
+
+    const simpleKeyRowIds = new Set([
+      'alot',
+      'sunrise',
+      'sofZmanShma',
+      'chatzot',
+      'candleLighting',
+      'candleLightingAfter',
+      'sunset',
+      'havdalah',
+      'tzeit',
+    ]);
+
+    const plainDescriptions: Record<string, { title: string; helper: string }> = {
+      alot: { title: 'Dawn', helper: 'First light before sunrise' },
+      sunrise: { title: 'Sunrise', helper: 'Morning begins' },
+      sofZmanShma: { title: 'Latest Morning Shema', helper: 'Finish morning Shema prayer by this time' },
+      chatzot: { title: 'Midday', helper: 'Exact middle of the daytime' },
+      candleLighting: { title: 'Light Candles', helper: 'Light Shabbat or holiday candles before sunset' },
+      candleLightingAfter: { title: 'Light Holiday Candles', helper: 'Light candles after nightfall from an existing flame' },
+      sunset: { title: 'Sunset', helper: 'The next Jewish day begins' },
+      havdalah: { title: 'Shabbat / Holiday Ends', helper: 'Regular weekday activities resume' },
+      tzeit: { title: 'Nightfall', helper: 'Stars appear in the sky' },
+    };
+
+    const simpleRows = calculation.rows.filter((r) => simpleKeyRowIds.has(r.key) && r.time);
+
+    return (
+      <div className="mx-auto flex w-full max-w-3xl flex-col gap-5 pb-12">
+        <section className="rounded-2xl border border-border bg-card p-5 shadow-2xs sm:p-6">
+          <div className="flex flex-wrap items-center justify-between gap-3 border-b border-border pb-4">
+            <div>
+              <p className="text-sm font-medium text-muted-foreground">{simpleDateHeading}</p>
+              <h2 className="mt-1 font-display text-2xl font-bold text-chabad sm:text-3xl">
+                {hebrewMeta.dateStr}
+              </h2>
+              <p className="mt-1 text-sm text-muted-foreground">
+                Times for <strong>{calendar.location.name}</strong>
+              </p>
+            </div>
+
+            <div className="flex items-center gap-1.5">
+              <button
+                type="button"
+                onClick={() => shiftSelectedDay(-1)}
+                className="inline-flex min-h-[42px] cursor-pointer items-center gap-1 rounded-xl border border-border bg-background px-3 text-sm font-semibold text-foreground hover:bg-accent"
+              >
+                <ChevronLeft className="size-4" />
+                <span>Previous</span>
+              </button>
+              <button
+                type="button"
+                onClick={() => setSelectedDateKey(formatDateKey(new Date()))}
+                className="min-h-[42px] cursor-pointer rounded-xl border border-border bg-background px-3 text-sm font-semibold text-foreground hover:bg-accent"
+              >
+                Today
+              </button>
+              <button
+                type="button"
+                onClick={() => shiftSelectedDay(1)}
+                className="inline-flex min-h-[42px] cursor-pointer items-center gap-1 rounded-xl border border-border bg-background px-3 text-sm font-semibold text-foreground hover:bg-accent"
+              >
+                <span>Next</span>
+                <ChevronRight className="size-4" />
+              </button>
+            </div>
+          </div>
+
+          {isViewingToday && nextZman && nextZman.row.time && (
+            <div className="mt-4 rounded-xl border border-primary/30 bg-primary/[0.06] p-4">
+              <p className="text-xs font-semibold uppercase tracking-wide text-primary">
+                Coming Up Next
+              </p>
+              <p className="mt-1 text-base font-bold text-foreground">
+                {plainDescriptions[nextZman.row.key]?.title ?? nextZman.row.label} at{' '}
+                <span className="font-mono tabular-nums text-primary">
+                  {formatZmanClock(nextZman.row.time, calendar.location.tzid, settings.hour12, false)}
+                </span>{' '}
+                <span className="font-normal text-muted-foreground">
+                  (in {nextZman.formattedCountdown})
+                </span>
+              </p>
+            </div>
+          )}
+
+          {matchedCalendarDay && matchedCalendarDay.holidays.length > 0 && (
+            <div className="mt-4 rounded-xl border border-border bg-muted/35 p-4">
+              <p className="text-xs font-semibold uppercase tracking-wide text-chabad">
+                Today on the Jewish Calendar
+              </p>
+              <p className="mt-1 text-base font-semibold text-foreground">
+                {matchedCalendarDay.holidays.map((h) => h.name).join(' · ')}
+              </p>
+            </div>
+          )}
+
+          <div className="mt-5 divide-y divide-border rounded-xl border border-border bg-background">
+            {simpleRows.map((row) => {
+              const info = plainDescriptions[row.key] ?? {
+                title: row.label,
+                helper: row.formula,
+              };
+              const isHighlight =
+                row.key === 'candleLighting' ||
+                row.key === 'candleLightingAfter' ||
+                row.key === 'havdalah';
+              return (
+                <div
+                  key={row.key}
+                  className={`flex items-center justify-between gap-4 px-4 py-3.5 ${
+                    isHighlight ? 'bg-candle/[0.06]' : ''
+                  }`}
+                >
+                  <div>
+                    <p
+                      className={`text-base font-semibold ${
+                        isHighlight ? 'text-candle' : 'text-foreground'
+                      }`}
+                    >
+                      {info.title}
+                    </p>
+                    <p className="text-xs text-muted-foreground">{info.helper}</p>
+                  </div>
+                  <span
+                    className={`shrink-0 font-mono text-lg font-bold tabular-nums ${
+                      isHighlight ? 'text-candle' : 'text-foreground'
+                    }`}
+                  >
+                    {formatZmanClock(row.time, calendar.location.tzid, settings.hour12, false)}
+                  </span>
+                </div>
+              );
+            })}
+          </div>
+
+          <div className="mt-5 flex flex-wrap items-center gap-2.5">
+            {onDetectLocation && (
+              <button
+                type="button"
+                onClick={onDetectLocation}
+                disabled={detectingGeo}
+                className="inline-flex min-h-[42px] cursor-pointer items-center gap-2 rounded-xl border border-border bg-background px-4 py-2 text-sm font-semibold text-foreground hover:bg-accent"
+              >
+                {detectingGeo ? (
+                  <Loader2 className="size-4 animate-spin text-primary" />
+                ) : (
+                  <LocateFixed className="size-4 text-primary" />
+                )}
+                <span>Use My Location</span>
+              </button>
+            )}
+            <button
+              type="button"
+              onClick={onExportIcs}
+              className="inline-flex min-h-[42px] cursor-pointer items-center gap-2 rounded-xl bg-primary px-4 py-2 text-sm font-semibold text-primary-foreground hover:opacity-95"
+            >
+              <CalendarPlus className="size-4" />
+              <span>Add Times to Phone Calendar</span>
+            </button>
+          </div>
+        </section>
+      </div>
+    );
+  }
 
   return (
     <div className="mx-auto flex w-full max-w-4xl flex-col gap-5 pb-16">

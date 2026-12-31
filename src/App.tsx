@@ -6,14 +6,17 @@
 import React from 'react';
 import { LanguageProvider } from './i18n/translations';
 import { ThemeModeProvider } from './context/ThemeModeContext';
+import { SimpleModeProvider } from './context/SimpleModeContext';
 import { StudioView } from './components/StudioView';
 
 export default function App() {
   return (
     <ThemeModeProvider>
-      <LanguageProvider>
-        <StudioView />
-      </LanguageProvider>
+      <SimpleModeProvider>
+        <LanguageProvider>
+          <StudioView />
+        </LanguageProvider>
+      </SimpleModeProvider>
     </ThemeModeProvider>
   );
 }

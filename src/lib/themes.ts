@@ -49,6 +49,160 @@ export interface CustomThemeDraft {
   font: 'sans' | 'serif';
 }
 
+export type CellColorSchemeId =
+  | 'uniform'
+  | 'checker-subtle'
+  | 'checker-gold'
+  | 'checker-sapphire'
+  | 'checker-sage'
+  | 'checker-rose'
+  | 'checker-slate'
+  | 'stripe-rows'
+  | 'stripe-cols'
+  | 'weekday-spectrum'
+  | 'shabbat-framed'
+  | 'custom-cells';
+
+export type CellPatternType = 'checker' | 'rows' | 'columns';
+
+export interface CellColorSchemePreset {
+  id: CellColorSchemeId;
+  name: string;
+  description: string;
+  pattern: CellPatternType | 'uniform' | 'spectrum' | 'shabbat';
+  /** Representative light-mode colors for UI swatch preview & light themes */
+  cellA: string;
+  cellB: string;
+  divider: string;
+  /** Optional 7-day palette for weekday-spectrum */
+  weekdayColors?: [string, string, string, string, string, string, string];
+  /** Optional Shabbat/Erev accent colors */
+  erevShabbatColor?: string;
+  shabbatColor?: string;
+}
+
+export const CELL_COLOR_SCHEMES: CellColorSchemePreset[] = [
+  {
+    id: 'uniform',
+    name: 'Uniform Theme',
+    description: 'Classic single-color cells using your active theme surface',
+    pattern: 'uniform',
+    cellA: '#ffffff',
+    cellB: '#ffffff',
+    divider: '#d4d4d8',
+  },
+  {
+    id: 'checker-subtle',
+    name: 'Theme Checker',
+    description: 'Gentle alternating tint between neighboring cells derived from your theme',
+    pattern: 'checker',
+    cellA: '#ffffff',
+    cellB: '#f4f6fb',
+    divider: '#cbd5e1',
+  },
+  {
+    id: 'checker-gold',
+    name: 'Gold & Ivory',
+    description: 'Warm ivory and parchment checkerboard with antique brass dividers',
+    pattern: 'checker',
+    cellA: '#fffdf7',
+    cellB: '#f7efe0',
+    divider: '#c5a059',
+  },
+  {
+    id: 'checker-sapphire',
+    name: 'Sapphire & Mist',
+    description: 'Crisp white and sky-mist checkerboard with royal sapphire grid lines',
+    pattern: 'checker',
+    cellA: '#ffffff',
+    cellB: '#eef4ff',
+    divider: '#6b8cd6',
+  },
+  {
+    id: 'checker-sage',
+    name: 'Sage & Cream',
+    description: 'Botanical soft sage and warm cream checkerboard with olive dividers',
+    pattern: 'checker',
+    cellA: '#fdfcf8',
+    cellB: '#edf4ee',
+    divider: '#6f9678',
+  },
+  {
+    id: 'checker-rose',
+    name: 'Rose & Pearl',
+    description: 'Soft rose-blush and pearl checkerboard with burgundy wine dividers',
+    pattern: 'checker',
+    cellA: '#fffdfd',
+    cellB: '#fbf0f2',
+    divider: '#b86b7a',
+  },
+  {
+    id: 'checker-slate',
+    name: 'Slate Contrast',
+    description: 'High-legibility alabaster and cool stone alternating cells with charcoal lines',
+    pattern: 'checker',
+    cellA: '#ffffff',
+    cellB: '#f1f5f9',
+    divider: '#475569',
+  },
+  {
+    id: 'stripe-rows',
+    name: 'Week Stripes',
+    description: 'Alternating tint between consecutive week rows for effortless scanning',
+    pattern: 'rows',
+    cellA: '#ffffff',
+    cellB: '#f4f6fa',
+    divider: '#94a3b8',
+  },
+  {
+    id: 'stripe-cols',
+    name: 'Day Columns',
+    description: 'Alternating vertical weekday columns with distinct Shabbat framing',
+    pattern: 'columns',
+    cellA: '#ffffff',
+    cellB: '#f3f5f9',
+    divider: '#94a3b8',
+  },
+  {
+    id: 'weekday-spectrum',
+    name: '7-Day Spectrum',
+    description: 'Distinct gentle pastel hue for each day from Sunday through Shabbat',
+    pattern: 'spectrum',
+    cellA: '#fff7ed',
+    cellB: '#eff6ff',
+    divider: '#94a3b8',
+    weekdayColors: [
+      '#fff8f1', // Sun
+      '#fefce8', // Mon
+      '#f0fdf4', // Tue
+      '#ecfeff', // Wed
+      '#eff6ff', // Thu
+      '#faf5ff', // Fri
+      '#fdf4e3', // Sat
+    ],
+  },
+  {
+    id: 'shabbat-framed',
+    name: 'Shabbat Framed',
+    description: 'Clean white weekdays with warm sunlit Erev Shabbat & Shabbat columns',
+    pattern: 'shabbat',
+    cellA: '#ffffff',
+    cellB: '#fdf6e7',
+    divider: '#b08948',
+    erevShabbatColor: '#fffaf0',
+    shabbatColor: '#f7ebd2',
+  },
+  {
+    id: 'custom-cells',
+    name: 'Custom Cell Colors',
+    description: 'Choose your own Cell A, Cell B, pattern, and divider line color',
+    pattern: 'checker',
+    cellA: '#ffffff',
+    cellB: '#eef2ff',
+    divider: '#3b82f6',
+  },
+];
+
 export interface PaletteOverrides {
   primary?: string;
   chabad?: string;
@@ -57,6 +211,12 @@ export interface PaletteOverrides {
   font?: 'sans' | 'serif';
   highContrastBorders?: boolean;
   printInkSaver?: boolean;
+  cellColorScheme?: CellColorSchemeId;
+  cellDividerColor?: string;
+  cellDividerWidth?: '1px' | '1.5px' | '2px';
+  cellPrimaryColor?: string;
+  cellAltColor?: string;
+  cellPattern?: CellPatternType;
 }
 
 export interface PrimaryPalettePreset {
@@ -1996,7 +2156,10 @@ export function applyPaletteOverrides(
     overrides.paper ||
     overrides.font ||
     overrides.highContrastBorders ||
-    overrides.printInkSaver;
+    overrides.printInkSaver ||
+    (overrides.cellColorScheme && overrides.cellColorScheme !== 'uniform') ||
+    overrides.cellDividerColor ||
+    overrides.cellDividerWidth;
 
   if (!hasAny) return baseTheme;
 
@@ -2041,6 +2204,25 @@ export function applyPaletteOverrides(
     nextTokens.mutedForeground = '#27272a';
   }
 
+  // Apply cell divider color from selected cell color scheme or custom divider override
+  if (overrides.cellColorScheme && overrides.cellColorScheme !== 'uniform') {
+    const preset = CELL_COLOR_SCHEMES.find((s) => s.id === overrides.cellColorScheme);
+    if (preset && preset.id !== 'checker-subtle') {
+      const isDark = getLuminance(nextTokens.card) < 0.45;
+      nextTokens.border = isDark
+        ? mixColors(nextTokens.card, preset.divider, 0.55)
+        : preset.divider;
+    }
+  }
+
+  if (overrides.cellDividerColor && HEX_COLOR_REGEX.test(overrides.cellDividerColor)) {
+    nextTokens.border = overrides.cellDividerColor;
+  }
+
+  if (overrides.cellDividerWidth) {
+    nextTokens.gridStrokeWidth = overrides.cellDividerWidth;
+  }
+
   if (overrides.highContrastBorders) {
     const isDark = getLuminance(nextTokens.card) < 0.45;
     nextTokens.border = isDark ? '#94a3b8' : '#18181b';
@@ -2051,6 +2233,122 @@ export function applyPaletteOverrides(
   return {
     ...baseTheme,
     tokens: nextTokens,
+  };
+}
+
+/**
+ * Resolves the background color for a specific calendar grid cell (rowIdx, colIdx)
+ * based on the selected CellColorSchemeId & custom overrides, automatically
+ * adapting for dark themes to maintain WCAG AA text contrast.
+ */
+export function getCellBackgroundColor(
+  rowIdx: number,
+  colIdx: number,
+  theme: CalendarTheme,
+  overrides?: PaletteOverrides,
+  isBlank = false
+): string | undefined {
+  const schemeId: CellColorSchemeId = overrides?.cellColorScheme ?? 'uniform';
+  if (schemeId === 'uniform') return undefined;
+
+  const preset = CELL_COLOR_SCHEMES.find((s) => s.id === schemeId);
+  if (!preset) return undefined;
+
+  const baseCard = theme.tokens.card;
+  const isDark = getLuminance(baseCard) < 0.45;
+
+  const adaptColor = (lightHex: string, darkBlendHex?: string, ratio = 0.16): string => {
+    if (!isDark) {
+      return isBlank ? mixColors(lightHex, baseCard, 0.35) : lightHex;
+    }
+    const target = darkBlendHex ?? lightHex;
+    return mixColors(baseCard, target, isBlank ? ratio * 0.6 : ratio);
+  };
+
+  if (schemeId === 'checker-subtle') {
+    const isAlt = (rowIdx + colIdx) % 2 === 1;
+    if (!isAlt) return isBlank ? mixColors(baseCard, theme.tokens.muted, 0.5) : baseCard;
+    return isDark
+      ? mixColors(baseCard, theme.tokens.primary, 0.13)
+      : mixColors(baseCard, theme.tokens.primary, 0.065);
+  }
+
+  if (schemeId === 'stripe-rows') {
+    const isAlt = rowIdx % 2 === 1;
+    if (!isAlt) return baseCard;
+    return isDark
+      ? mixColors(baseCard, theme.tokens.primary, 0.14)
+      : mixColors(baseCard, theme.tokens.primary, 0.075);
+  }
+
+  if (schemeId === 'stripe-cols') {
+    if (colIdx === 6) {
+      return isDark
+        ? mixColors(baseCard, theme.tokens.chabad, 0.18)
+        : mixColors(baseCard, theme.tokens.chabad, 0.1);
+    }
+    const isAlt = colIdx % 2 === 1;
+    if (!isAlt) return baseCard;
+    return isDark
+      ? mixColors(baseCard, theme.tokens.primary, 0.12)
+      : mixColors(baseCard, theme.tokens.primary, 0.065);
+  }
+
+  if (schemeId === 'weekday-spectrum' && preset.weekdayColors) {
+    const dayColor = preset.weekdayColors[colIdx % 7];
+    return adaptColor(dayColor, dayColor, 0.14);
+  }
+
+  if (schemeId === 'shabbat-framed') {
+    if (colIdx === 6 && preset.shabbatColor) {
+      return adaptColor(preset.shabbatColor, theme.tokens.chabad, 0.22);
+    }
+    if (colIdx === 5 && preset.erevShabbatColor) {
+      return adaptColor(preset.erevShabbatColor, theme.tokens.candle, 0.12);
+    }
+    return baseCard;
+  }
+
+  if (schemeId === 'custom-cells') {
+    const pattern: CellPatternType = overrides?.cellPattern ?? 'checker';
+    const isAlt =
+      pattern === 'rows'
+        ? rowIdx % 2 === 1
+        : pattern === 'columns'
+        ? colIdx % 2 === 1
+        : (rowIdx + colIdx) % 2 === 1;
+    const rawA =
+      overrides?.cellPrimaryColor && HEX_COLOR_REGEX.test(overrides.cellPrimaryColor)
+        ? overrides.cellPrimaryColor
+        : preset.cellA;
+    const rawB =
+      overrides?.cellAltColor && HEX_COLOR_REGEX.test(overrides.cellAltColor)
+        ? overrides.cellAltColor
+        : preset.cellB;
+    return isAlt ? adaptColor(rawB, rawB, 0.22) : adaptColor(rawA, rawA, 0.1);
+  }
+
+  // Named checkerboard presets (checker-gold, checker-sapphire, checker-sage, checker-rose, checker-slate)
+  const isAlt = (rowIdx + colIdx) % 2 === 1;
+  return isAlt
+    ? adaptColor(preset.cellB, preset.divider, 0.18)
+    : adaptColor(preset.cellA, baseCard, 0.04);
+}
+
+/**
+ * Returns the resolved divider gap width and color between calendar cells.
+ */
+export function getCellDividerConfig(
+  theme: CalendarTheme,
+  overrides?: PaletteOverrides
+): { color: string; gapPx: '1px' | '1.5px' | '2px' } {
+  const gapPx: '1px' | '1.5px' | '2px' =
+    overrides?.cellDividerWidth ??
+    theme.tokens.gridStrokeWidth ??
+    (overrides?.highContrastBorders ? '1.5px' : '1px');
+  return {
+    color: theme.tokens.border,
+    gapPx,
   };
 }
 

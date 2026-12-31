@@ -90,6 +90,67 @@ body {
   }
 }
 
+/* Neurodivergent-friendly Simple Mode: calm low-glare surfaces, generous spacing, zero distracting motion */
+html.simple-mode {
+  --background: #f7f5ef;
+  --card: #fdfcf9;
+  --foreground: #181c24;
+  --muted: #ece9e0;
+  --muted-foreground: #464e5e;
+  --border: #cfc9bc;
+  --primary: #1f4ea8;
+  --primary-foreground: #ffffff;
+  --accent: #e6ecf8;
+  --accent-foreground: #181c24;
+  --chabad: #6b460a;
+  --candle: #9a3f0e;
+  --ring: #1f4ea8;
+}
+
+html.dark.simple-mode {
+  --background: #141923;
+  --card: #1b2230;
+  --foreground: #eef2f8;
+  --muted: #242d3f;
+  --muted-foreground: #b8c2d4;
+  --border: #3a465c;
+  --primary: #8eb2ff;
+  --primary-foreground: #0d1526;
+  --accent: #27344d;
+  --accent-foreground: #eef2f8;
+  --chabad: #f0c76e;
+  --candle: #f7b06d;
+  --ring: #8eb2ff;
+}
+
+html.simple-mode[data-simple-scale="large"] {
+  font-size: 106%;
+}
+
+html.simple-mode[data-simple-scale="xlarge"] {
+  font-size: 113%;
+}
+
+html.simple-mode body {
+  line-height: 1.6;
+  letter-spacing: 0.015em;
+  word-spacing: 0.05em;
+}
+
+html.simple-mode *,
+html.simple-mode *::before,
+html.simple-mode *::after {
+  animation-duration: 0.01ms !important;
+  animation-iteration-count: 1 !important;
+  transition-duration: 0.01ms !important;
+  scroll-behavior: auto !important;
+}
+
+html.simple-mode :focus-visible {
+  outline: 3px solid var(--ring) !important;
+  outline-offset: 2px !important;
+}
+
 .calendar-print,
 .pdf-export-stage {
   -webkit-print-color-adjust: exact;

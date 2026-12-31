@@ -25,6 +25,7 @@ import {
 } from '../lib/calendarEngine';
 import { CalendarTheme, getThemeStyleVars } from '../lib/themes';
 import { MoonPhaseDisc } from './CalendarGrid';
+import { useSimpleMode } from '../context/SimpleModeContext';
 import { useTranslation } from '../i18n/translations';
 
 function ZmanRow({
@@ -98,6 +99,8 @@ export function DayModal({
   onClose: () => void;
 }) {
   const { t } = useTranslation();
+  const { simpleMode } = useSimpleMode();
+  const [showFullTimesInSimple, setShowFullTimesInSimple] = useState(false);
   const [newEventText, setNewEventText] = useState('');
   const [draggedIdx, setDraggedIdx] = useState<number | null>(null);
   const [dragOverIdx, setDragOverIdx] = useState<number | null>(null);
@@ -227,8 +230,120 @@ export function DayModal({
         </div>
 
         <div className="mt-4 flex flex-col gap-4">
+          {simpleMode && (
+            <div className="rounded-xl border border-border bg-muted/40 p-4">
+              <p className="text-xs font-semibold uppercase tracking-wide text-primary">
+                Plain-Language Summary
+              </p>
+              <p className="mt-1.5 text-sm leading-relaxed text-foreground">
+                This is <strong>{fullGregDate}</strong> ({day.hebrewDate}, {day.hebrewYear}).
+                {day.holidays.length > 0 && (
+                  <> Today marks <strong>{day.holidays.map((h) => h.name).join(', ')}</strong>.</>
+                )}
+                {day.zmanim.candleLighting && (
+                  <>
+                    {' '}
+                    Light candles at{' '}
+                    <strong className="font-mono tabular-nums text-candle">
+                      {formatZmanTime(day.zmanim.candleLighting, location.tzid, settings.hour12)}
+                    </strong>
+                    .
+                  </>
+                )}
+                {day.zmanim.havdalah && (
+                  <>
+                    {' '}
+                    {day.zmanim.havdalahType === 'yom-tov' ? 'The holiday' : 'Shabbat'} ends at{' '}
+                    <strong className="font-mono tabular-nums text-candle">
+                      {formatZmanTime(day.zmanim.havdalah, location.tzid, settings.hour12)}
+                    </strong>
+                    .
+                  </>
+                )}
+              </p>
+
+              <div className="mt-3.5 grid gap-2 border-t border-border pt-3 text-sm">
+                <div className="flex items-center justify-between gap-3">
+                  <div>
+                    <span className="font-semibold text-foreground">Sunrise</span>
+                    <span className="block text-xs text-muted-foreground">Morning begins</span>
+                  </div>
+                  <span className="font-mono font-semibold tabular-nums text-foreground">
+                    {formatZmanTime(day.zmanim.sunrise, location.tzid, settings.hour12)}
+                  </span>
+                </div>
+
+                {day.zmanim.candleLighting && (
+                  <div className="flex items-center justify-between gap-3 rounded-lg bg-card px-2.5 py-2 border border-border">
+                    <div>
+                      <span className="font-semibold text-candle">Light Candles</span>
+                      <span className="block text-xs text-muted-foreground">
+                        {day.zmanim.candleLightingType === 'after-nightfall'
+                          ? 'Light holiday candles after dark'
+                          : 'Light Shabbat or holiday candles before sunset'}
+                      </span>
+                    </div>
+                    <span className="font-mono font-bold tabular-nums text-candle">
+                      {formatZmanTime(day.zmanim.candleLighting, location.tzid, settings.hour12)}
+                    </span>
+                  </div>
+                )}
+
+                <div className="flex items-center justify-between gap-3">
+                  <div>
+                    <span className="font-semibold text-foreground">Sunset</span>
+                    <span className="block text-xs text-muted-foreground">
+                      When the next Jewish day starts
+                    </span>
+                  </div>
+                  <span className="font-mono font-semibold tabular-nums text-foreground">
+                    {formatZmanTime(day.zmanim.sunset, location.tzid, settings.hour12)}
+                  </span>
+                </div>
+
+                {day.zmanim.havdalah ? (
+                  <div className="flex items-center justify-between gap-3 rounded-lg bg-card px-2.5 py-2 border border-border">
+                    <div>
+                      <span className="font-semibold text-candle">
+                        {day.zmanim.havdalahType === 'yom-tov' ? 'Holiday Ends' : 'Shabbat Ends'}
+                      </span>
+                      <span className="block text-xs text-muted-foreground">
+                        Havdalah — regular weekday activities resume
+                      </span>
+                    </div>
+                    <span className="font-mono font-bold tabular-nums text-candle">
+                      {formatZmanTime(day.zmanim.havdalah, location.tzid, settings.hour12)}
+                    </span>
+                  </div>
+                ) : (
+                  <div className="flex items-center justify-between gap-3">
+                    <div>
+                      <span className="font-semibold text-foreground">Nightfall</span>
+                      <span className="block text-xs text-muted-foreground">
+                        Stars come out (Tzeit HaKochavim)
+                      </span>
+                    </div>
+                    <span className="font-mono font-semibold tabular-nums text-foreground">
+                      {formatZmanTime(day.zmanim.tzeit, location.tzid, settings.hour12)}
+                    </span>
+                  </div>
+                )}
+              </div>
+
+              <button
+                type="button"
+                onClick={() => setShowFullTimesInSimple((v) => !v)}
+                className="mt-3 min-h-[40px] w-full cursor-pointer rounded-lg border border-border bg-card px-3 py-2 text-xs font-semibold text-foreground hover:bg-accent"
+              >
+                {showFullTimesInSimple
+                  ? 'Hide Detailed Halachic Times'
+                  : 'Show All 13 Detailed Halachic Times'}
+              </button>
+            </div>
+          )}
+
           {/* Day Photo */}
-          {onPhotoChange && (
+          {!simpleMode && onPhotoChange && (
             <div>
               {photo ? (
                 <div className="relative overflow-hidden rounded-xl border border-border">
@@ -558,6 +673,7 @@ export function DayModal({
           </div>
 
           {/* 13 Halachic Zmanim */}
+          {(!simpleMode || showFullTimesInSimple) && (
           <div className="rounded-xl border border-border bg-card p-3.5">
             <div className="mb-2 flex items-center justify-between">
               <span className="flex items-center gap-1.5 text-xs font-semibold text-foreground">
@@ -625,6 +741,7 @@ export function DayModal({
               </span>
             </p>
           </div>
+          )}
         </div>
       </div>
     </div>

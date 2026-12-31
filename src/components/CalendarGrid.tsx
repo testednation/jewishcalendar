@@ -37,6 +37,13 @@ import {
   isHolidayVisible,
 } from '../lib/calendarEngine';
 import { CommunitySponsor } from './SponsorGridManager';
+import {
+  CalendarTheme,
+  PaletteOverrides,
+  getCellBackgroundColor,
+  getCellDividerConfig,
+} from '../lib/themes';
+import { useSimpleMode } from '../context/SimpleModeContext';
 import { useTranslation } from '../i18n/translations';
 
 export interface BlankCellPhotoConfig {
@@ -149,12 +156,14 @@ function BlankCellDecoration({
   onPhotoChange,
   sponsorAd,
   cellHeightClass = 'min-h-[72px] sm:min-h-[100px]',
+  cellBackground,
 }: {
   cellKey: string;
   photo?: BlankCellPhotoConfig;
   onPhotoChange?: (key: string, next: BlankCellPhotoConfig | null) => void;
   sponsorAd?: CommunitySponsor;
   cellHeightClass?: string;
+  cellBackground?: string;
 }) {
   const fileRef = useRef<HTMLInputElement>(null);
 
@@ -290,11 +299,21 @@ function BlankCellDecoration({
   }
 
   if (!onPhotoChange) {
-    return <div className={`${cellHeightClass} bg-muted/15`} />;
+    return (
+      <div
+        style={cellBackground ? { backgroundColor: cellBackground } : undefined}
+        className={`${cellHeightClass} ${!cellBackground ? 'bg-muted/15' : ''}`}
+      />
+    );
   }
 
   return (
-    <div className={`group relative flex ${cellHeightClass} items-center justify-center bg-muted/15`}>
+    <div
+      style={cellBackground ? { backgroundColor: cellBackground } : undefined}
+      className={`group relative flex ${cellHeightClass} items-center justify-center ${
+        !cellBackground ? 'bg-muted/15' : ''
+      }`}
+    >
       <button
         type="button"
         onClick={() => fileRef.current?.click()}
@@ -384,6 +403,7 @@ export function DayCell({
   onMoveCustomEventToDate,
   hasYahrzeit = false,
   cellHeightClass = 'min-h-[74px] sm:min-h-[104px]',
+  cellBackground,
 }: {
   day: CalendarDay;
   location: CalendarLocation;
@@ -402,7 +422,9 @@ export function DayCell({
   onMoveCustomEventToDate?: (customEventId: string, targetDateKey: string) => void;
   hasYahrzeit?: boolean;
   cellHeightClass?: string;
+  cellBackground?: string;
 }) {
+  const { simpleMode } = useSimpleMode();
   const [draggedId, setDraggedId] = useState<string | null>(null);
   const [dragOverId, setDragOverId] = useState<string | null>(null);
   const [cellDropActive, setCellDropActive] = useState<boolean>(false);
@@ -540,14 +562,101 @@ export function DayCell({
           // ignore invalid drag payload
         }
       }}
-      className={`group relative flex ${cellHeightClass} cursor-pointer flex-col gap-0.5 bg-card p-1.5 text-left transition-colors hover:bg-accent/45 focus-visible:z-10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring sm:p-2 ${
-        day.isSaturday ? 'bg-muted/35' : ''
-      } ${isYomTov ? 'bg-primary/[0.04]' : ''} ${
-        effectiveHasYahrzeit ? 'bg-candle/[0.05] ring-1 ring-inset ring-candle/35' : ''
-      } ${day.isToday ? 'bg-primary/[0.03] before:pointer-events-none before:absolute before:inset-x-0 before:top-0 before:h-0.5 before:bg-primary' : ''} ${
+      style={cellBackground ? { backgroundColor: cellBackground } : undefined}
+      className={`group relative flex ${
+        simpleMode ? 'min-h-[112px] sm:min-h-[126px] gap-1.5 p-2 sm:p-2.5' : `${cellHeightClass} gap-0.5 p-1.5 sm:p-2`
+      } cursor-pointer flex-col ${
+        !cellBackground ? 'bg-card' : ''
+      } text-left transition-colors hover:bg-accent/45 focus-visible:z-10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring ${
+        !cellBackground && day.isSaturday ? 'bg-muted/35' : ''
+      } ${!cellBackground && isYomTov ? 'bg-primary/[0.04]' : ''} ${
+        effectiveHasYahrzeit ? 'ring-1 ring-inset ring-candle/40' : ''
+      } ${
+        !cellBackground && effectiveHasYahrzeit ? 'bg-candle/[0.05]' : ''
+      } ${
+        day.isToday
+          ? 'before:pointer-events-none before:absolute before:inset-x-0 before:top-0 before:h-1 before:bg-primary'
+          : ''
+      } ${!cellBackground && day.isToday ? 'bg-primary/[0.04]' : ''} ${
         cellDropActive ? 'ring-2 ring-inset ring-primary bg-primary/10' : ''
       }`}
     >
+      {simpleMode ? (
+        <>
+          <div className="flex items-baseline justify-between gap-1">
+            <span
+              className={`font-mono text-sm font-bold tabular-nums sm:text-base ${
+                day.isToday ? 'text-primary underline decoration-2 underline-offset-4' : 'text-foreground'
+              }`}
+            >
+              {day.gregDay}
+            </span>
+            {day.isToday ? (
+              <span className="text-[11px] font-bold text-primary">Today</span>
+            ) : day.isSaturday ? (
+              <span className="text-[11px] font-semibold text-muted-foreground">Shabbat</span>
+            ) : null}
+          </div>
+
+          <span className="text-xs font-semibold leading-snug text-chabad">
+            {day.hebrewDate}
+          </span>
+
+          {holidayLine && (
+            <span
+              className={`line-clamp-2 text-xs font-semibold leading-snug ${
+                isYomTov
+                  ? 'text-primary'
+                  : hasVisibleFast
+                  ? 'text-amber-800 dark:text-amber-300'
+                  : 'text-foreground'
+              }`}
+            >
+              {holidayLine}
+            </span>
+          )}
+
+          {day.jewishInfo.parsha && !holidayLine && (
+            <span className="line-clamp-1 text-[11px] font-medium text-muted-foreground">
+              Torah: {day.jewishInfo.parsha}
+            </span>
+          )}
+
+          {resolvedItems.length > 0 && (
+            <div className="flex flex-col gap-0.5">
+              {resolvedItems.slice(0, 2).map((item) => (
+                <span
+                  key={item.id}
+                  className="line-clamp-1 text-[11px] font-medium text-foreground"
+                >
+                  {item.category === 'yahrzeit' ? `Yahrzeit: ${item.label}` : item.label}
+                </span>
+              ))}
+            </div>
+          )}
+
+          {(showCandleLighting || showHavdalah) && (
+            <div className="mt-auto flex flex-col gap-1 pt-1">
+              {showCandleLighting && (
+                <span className="inline-flex items-center gap-1 font-mono text-[11px] font-semibold leading-snug tabular-nums text-candle">
+                  <Flame className="size-3 shrink-0" />
+                  <span>Light candles {candleStr}</span>
+                </span>
+              )}
+              {showHavdalah && (
+                <span className="inline-flex items-center gap-1 font-mono text-[11px] font-semibold leading-snug tabular-nums text-candle">
+                  <Sparkles className="size-3 shrink-0" />
+                  <span>
+                    {day.zmanim.havdalahType === 'yom-tov' ? 'Holiday ends' : 'Shabbat ends'}{' '}
+                    {havdalahStr}
+                  </span>
+                </span>
+              )}
+            </div>
+          )}
+        </>
+      ) : (
+        <>
       {photo && (
         <>
           <img
@@ -829,6 +938,8 @@ export function DayCell({
           )}
         </div>
       )}
+        </>
+      )}
     </div>
   );
 }
@@ -860,6 +971,8 @@ export function MonthCard({
   orientation = 'portrait',
   fitToPage = true,
   monthsPerPage = 1,
+  activeTheme,
+  paletteOverrides,
 }: {
   id?: string;
   month: CalendarMonth;
@@ -892,8 +1005,12 @@ export function MonthCard({
   orientation?: 'portrait' | 'landscape';
   fitToPage?: boolean;
   monthsPerPage?: 1 | 4;
+  activeTheme?: CalendarTheme;
+  paletteOverrides?: PaletteOverrides;
 }) {
+  const { simpleMode } = useSimpleMode();
   const [mobileLayout, setMobileLayout] = useState<'grid' | 'agenda'>('grid');
+  const dividerCfg = activeTheme ? getCellDividerConfig(activeTheme, paletteOverrides) : null;
 
   const handleMonthPhotoUpload = (file?: File) => {
     if (!file || !onPhotoChange || !file.type.startsWith('image/') || file.size > 5_000_000) return;
@@ -993,7 +1110,7 @@ export function MonthCard({
             </button>
           </div>
 
-          {photo && (
+          {!simpleMode && photo && (
             <img
               src={photo}
               alt={month.name}
@@ -1002,31 +1119,37 @@ export function MonthCard({
             />
           )}
 
-          <div className="hidden items-center gap-4 text-[10px] font-medium text-muted-foreground sm:flex">
-            <span className="inline-flex items-center gap-1">
-              <Sun className="size-3.5" />
-              <span>Sunrise</span>
-              {settings.bilingual && <span dir="rtl">נץ החמה</span>}
-            </span>
-            <span className="inline-flex items-center gap-1">
-              <Sunset className="size-3.5" />
-              <span>Sunset</span>
-              {settings.bilingual && <span dir="rtl">שקיעה</span>}
-            </span>
-            <span className="inline-flex items-center gap-1 text-candle">
-              <Flame className="size-3.5" />
-              <span>Candle</span>
-              {settings.bilingual && <span dir="rtl">הדלקת נרות</span>}
-            </span>
-            <span className="inline-flex items-center gap-1 text-chabad">
-              <Sparkles className="size-3.5" />
-              <span>Chabad date</span>
-              {settings.bilingual && <span dir="rtl">חב״ד</span>}
-            </span>
-          </div>
+          {simpleMode ? (
+            <p className="text-xs font-medium text-muted-foreground">
+              Click any day to read full times in plain English
+            </p>
+          ) : (
+            <div className="hidden items-center gap-4 text-[10px] font-medium text-muted-foreground sm:flex">
+              <span className="inline-flex items-center gap-1">
+                <Sun className="size-3.5" />
+                <span>Sunrise</span>
+                {settings.bilingual && <span dir="rtl">נץ החמה</span>}
+              </span>
+              <span className="inline-flex items-center gap-1">
+                <Sunset className="size-3.5" />
+                <span>Sunset</span>
+                {settings.bilingual && <span dir="rtl">שקיעה</span>}
+              </span>
+              <span className="inline-flex items-center gap-1 text-candle">
+                <Flame className="size-3.5" />
+                <span>Candle</span>
+                {settings.bilingual && <span dir="rtl">הדלקת נרות</span>}
+              </span>
+              <span className="inline-flex items-center gap-1 text-chabad">
+                <Sparkles className="size-3.5" />
+                <span>Chabad date</span>
+                {settings.bilingual && <span dir="rtl">חב״ד</span>}
+              </span>
+            </div>
+          )}
         </header>
 
-        {onPhotoChange && (
+        {!simpleMode && onPhotoChange && (
           <div className="flex items-center justify-end gap-3 border-b border-border px-4 py-1.5 sm:px-5 print:hidden">
             <label className="inline-flex cursor-pointer items-center gap-1 text-[11px] font-medium text-muted-foreground hover:text-foreground">
               <ImagePlus className="size-3" />
@@ -1050,7 +1173,7 @@ export function MonthCard({
           </div>
         )}
 
-        {month.molads.length > 0 && (
+        {!simpleMode && month.molads.length > 0 && (
           <div className="flex flex-wrap items-center gap-x-3 gap-y-1 border-b border-border bg-muted/40 px-4 py-2 text-[11px] sm:px-5 sm:text-xs">
             <span className="inline-flex items-center gap-1.5 font-semibold text-chabad">
               <Moon className="size-3.5 text-primary" />
@@ -1200,12 +1323,25 @@ export function MonthCard({
 
         {/* 7-Column Calendar Grid (Auto-Stretches to Fit Portrait & Landscape) */}
         <div
+          style={dividerCfg ? { backgroundColor: dividerCfg.color } : undefined}
           className={`print-grid-view flex flex-col bg-border ${
             fitToPage ? 'flex-1' : ''
           } ${mobileLayout === 'agenda' ? 'hidden sm:flex print:flex' : ''}`}
         >
           {/* Weekday Header Row */}
-          <div className="grid grid-cols-7 gap-px border-b border-border bg-border">
+          <div
+            style={
+              dividerCfg
+                ? {
+                    backgroundColor: dividerCfg.color,
+                    gap: dividerCfg.gapPx,
+                    borderBottomWidth: dividerCfg.gapPx,
+                    borderBottomColor: dividerCfg.color,
+                  }
+                : undefined
+            }
+            className="grid grid-cols-7 gap-px border-b border-border bg-border"
+          >
             {WEEKDAY_NAMES.map((dayName, idx) => (
               <div
                 key={dayName}
@@ -1220,6 +1356,11 @@ export function MonthCard({
 
           {/* Week Rows Grid (auto-rows-fr stretches weeks equally to fill Portrait or Landscape page) */}
           <div
+            style={
+              dividerCfg
+                ? { backgroundColor: dividerCfg.color, gap: dividerCfg.gapPx }
+                : undefined
+            }
             className={`print-days-grid grid grid-cols-7 gap-px bg-border ${
               fitToPage ? 'flex-1 auto-rows-fr' : ''
             }`}
@@ -1239,6 +1380,9 @@ export function MonthCard({
                   );
                   const mergedEvents = structuredEvents.map((item) => item.label);
                   const dayYahrzeits = getYahrzeitsForDay(day, personalHebrewEvents ?? []);
+                  const cellBg = activeTheme
+                    ? getCellBackgroundColor(wIdx, dIdx, activeTheme, paletteOverrides, false)
+                    : undefined;
                   return (
                     <DayCell
                       key={cellKey}
@@ -1254,28 +1398,33 @@ export function MonthCard({
                       onMoveCustomEventToDate={onMoveCustomEventToDate}
                       hasYahrzeit={dayYahrzeits.length > 0}
                       cellHeightClass={cellHeightClass}
+                      cellBackground={cellBg}
                     />
                   );
                 }
 
                 const sponsorForBlank =
-                  cellSponsors.length > 0
+                  !simpleMode && cellSponsors.length > 0
                     ? cellSponsors[(monthIndex + blankCounter++) % cellSponsors.length]
                     : undefined;
+                const blankCellBg = activeTheme
+                  ? getCellBackgroundColor(wIdx, dIdx, activeTheme, paletteOverrides, true)
+                  : undefined;
 
                 return (
                   <BlankCellDecoration
                     key={cellKey}
                     cellKey={cellKey}
-                    photo={blankCellPhotos?.[cellKey]}
-                    onPhotoChange={onBlankCellPhotoChange}
+                    photo={simpleMode ? undefined : blankCellPhotos?.[cellKey]}
+                    onPhotoChange={simpleMode ? undefined : onBlankCellPhotoChange}
                     sponsorAd={sponsorForBlank}
-                    cellHeightClass={cellHeightClass}
+                    cellHeightClass={simpleMode ? 'min-h-[112px] sm:min-h-[126px]' : cellHeightClass}
+                    cellBackground={blankCellBg}
                   />
                 );
               });
 
-              if (onWeekPhotoChange) {
+              if (!simpleMode && onWeekPhotoChange) {
                 const weekKey = `${monthIndex}:${wIdx}`;
                 cells.push(
                   <WeeklyBannerStrip
@@ -1292,7 +1441,7 @@ export function MonthCard({
         </div>
 
         {/* Monthly Sponsor Footer Banner */}
-        {bannerSponsors.length > 0 && (
+        {!simpleMode && bannerSponsors.length > 0 && (
           <div className="flex flex-wrap items-center justify-between gap-2 border-t border-border bg-muted/35 px-4 py-2.5 text-xs sm:px-5">
             {bannerSponsors.slice(0, 2).map((sp) => (
               <div key={sp.id} className="flex flex-wrap items-center gap-x-2 gap-y-0.5">
@@ -1550,6 +1699,8 @@ export function FullCalendarView({
   showCropMarks = false,
   orientation = 'portrait',
   fitToPage = true,
+  activeTheme,
+  paletteOverrides,
 }: {
   calendar: GeneratedCalendar;
   settings: CalendarSettings;
@@ -1587,6 +1738,8 @@ export function FullCalendarView({
   showCropMarks?: boolean;
   orientation?: 'portrait' | 'landscape';
   fitToPage?: boolean;
+  activeTheme?: CalendarTheme;
+  paletteOverrides?: PaletteOverrides;
 }) {
   return (
     <div
@@ -1655,6 +1808,8 @@ export function FullCalendarView({
                 orientation={orientation}
                 fitToPage={fitToPage}
                 monthsPerPage={monthsPerPage}
+                activeTheme={activeTheme}
+                paletteOverrides={paletteOverrides}
               />
 
               {actualIdx < calendar.months.length - 1 && interPage?.enabled && (

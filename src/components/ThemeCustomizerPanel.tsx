@@ -5,6 +5,7 @@ import {
   Columns2,
   Eye,
   Flame,
+  Grid3x3,
   Monitor,
   Palette,
   Plus,
@@ -19,12 +20,17 @@ import {
   Type,
 } from 'lucide-react';
 import {
+  CELL_COLOR_SCHEMES,
   CalendarTheme,
+  CellColorSchemeId,
+  CellPatternType,
   CustomThemeDraft,
   HEX_COLOR_REGEX,
   PaletteOverrides,
   PRIMARY_PALETTE_PRESETS,
   ThemeCategory,
+  getCellBackgroundColor,
+  getCellDividerConfig,
   getThemeStyleVars,
 } from '../lib/themes';
 
@@ -63,19 +69,30 @@ function ColorField({
 
 function LiveThemeMiniSpecimen({
   theme,
+  paletteOverrides,
   mode,
   orgName,
   locationCity,
   showCropMarks,
 }: {
   theme: CalendarTheme;
+  paletteOverrides?: PaletteOverrides;
   mode: 'regular' | 'print';
   orgName: string;
   locationCity: string;
   showCropMarks: boolean;
 }) {
   const isPrint = mode === 'print';
-  const highContrastGrid = theme.tokens.gridStrokeWidth === '1.5px';
+  const dividerCfg = getCellDividerConfig(theme, paletteOverrides);
+
+  const specimenCells = [
+    { row: 0, col: 4, num: 13, day: 'Thu · ה׳', heb: '13 Tishrei', note: 'Daf Yomi', time: '', isShabbat: false },
+    { row: 0, col: 5, num: 14, day: 'Fri · ו׳', heb: '14 Tishrei', note: 'Erev Sukkot', time: '6:11p', isShabbat: false },
+    { row: 0, col: 6, num: 15, day: 'Sat · ש׳', heb: '15 Tishrei', note: 'Sukkot I', time: 'YT 7:09p', isShabbat: true },
+    { row: 1, col: 0, num: 16, day: 'Sun · א׳', heb: '16 Tishrei', note: 'Sukkot II', time: 'Hav 7:08p', isShabbat: false },
+    { row: 1, col: 1, num: 17, day: 'Mon · ב׳', heb: '17 Tishrei', note: 'Chol HaMoed', time: '', isShabbat: false },
+    { row: 1, col: 2, num: 18, day: 'Tue · ג׳', heb: '18 Tishrei', note: 'Chol HaMoed', time: '', isShabbat: false },
+  ];
 
   return (
     <div
@@ -117,53 +134,48 @@ function LiveThemeMiniSpecimen({
         </span>
       </div>
 
-      {/* Mini 3-Day Specimen Grid */}
+      {/* Mini 2x3 Specimen Grid showing alternating cell colors & dividers */}
       <div
-        className={`grid grid-cols-3 overflow-hidden rounded-lg border border-border bg-border ${
-          highContrastGrid ? 'gap-[1.5px] border-[1.5px]' : 'gap-px'
-        }`}
+        className="grid grid-cols-3 overflow-hidden rounded-lg"
+        style={{
+          backgroundColor: dividerCfg.color,
+          gap: dividerCfg.gapPx,
+          border: `${dividerCfg.gapPx} solid ${dividerCfg.color}`,
+        }}
       >
-        {/* Cell 1: Erev Shabbat / Yom Tov */}
-        <div className="flex flex-col justify-between bg-card p-1.5">
-          <div className="flex items-baseline justify-between">
-            <span className="font-mono text-[10px] font-bold tabular-nums text-primary">14</span>
-            <span className="text-[8px] font-medium text-muted-foreground">Fri · ו׳</span>
-          </div>
-          <span className="mt-0.5 truncate text-[9px] font-semibold text-chabad">14 Tishrei</span>
-          <span className="truncate text-[8px] font-semibold text-primary">Erev Sukkot</span>
-          <span className="mt-1 inline-flex items-center gap-0.5 truncate font-mono text-[8px] font-medium tabular-nums text-candle">
-            <Flame className="size-2.5 shrink-0" />
-            <span>6:11p</span>
-          </span>
-        </div>
-
-        {/* Cell 2: Shabbat / Yom Tov */}
-        <div className="flex flex-col justify-between bg-muted/50 p-1.5 ring-1 ring-inset ring-primary/35">
-          <div className="flex items-baseline justify-between">
-            <span className="font-mono text-[10px] font-bold tabular-nums text-primary">15</span>
-            <span className="text-[8px] font-medium text-muted-foreground">Sat · ש׳</span>
-          </div>
-          <span className="mt-0.5 truncate text-[9px] font-semibold text-chabad">15 Tishrei</span>
-          <span className="truncate text-[8px] font-bold text-primary">Sukkot I</span>
-          <span className="mt-1 inline-flex items-center gap-0.5 truncate font-mono text-[8px] font-medium tabular-nums text-candle">
-            <Flame className="size-2.5 shrink-0" />
-            <span>YT 7:09p</span>
-          </span>
-        </div>
-
-        {/* Cell 3: Motzei Yom Tov (Yom Tov Havdalah) */}
-        <div className="flex flex-col justify-between bg-card p-1.5">
-          <div className="flex items-baseline justify-between">
-            <span className="font-mono text-[10px] font-bold tabular-nums text-primary">16</span>
-            <span className="text-[8px] font-medium text-muted-foreground">Sun · א׳</span>
-          </div>
-          <span className="mt-0.5 truncate text-[9px] font-semibold text-chabad">16 Tishrei</span>
-          <span className="truncate text-[8px] font-semibold text-primary">Sukkot II</span>
-          <span className="mt-1 inline-flex items-center gap-0.5 truncate font-mono text-[8px] font-medium tabular-nums text-candle">
-            <Sparkles className="size-2.5 shrink-0" />
-            <span>Hav 7:08p</span>
-          </span>
-        </div>
+        {specimenCells.map((cell) => {
+          const cellBg = getCellBackgroundColor(cell.row, cell.col, theme, paletteOverrides);
+          return (
+            <div
+              key={cell.num}
+              style={cellBg ? { backgroundColor: cellBg } : undefined}
+              className={`flex flex-col justify-between p-1.5 ${
+                !cellBg ? (cell.isShabbat ? 'bg-muted/50' : 'bg-card') : ''
+              } ${cell.isShabbat ? 'ring-1 ring-inset ring-primary/35' : ''}`}
+            >
+              <div className="flex items-baseline justify-between">
+                <span className="font-mono text-[9.5px] font-bold tabular-nums text-primary">
+                  {cell.num}
+                </span>
+                <span className="text-[7.5px] font-medium text-muted-foreground">{cell.day}</span>
+              </div>
+              <span className="mt-0.5 truncate text-[8.5px] font-semibold text-chabad">
+                {cell.heb}
+              </span>
+              <span className="truncate text-[7.5px] font-semibold text-primary">{cell.note}</span>
+              {cell.time && (
+                <span className="mt-0.5 inline-flex items-center gap-0.5 truncate font-mono text-[7.5px] font-medium tabular-nums text-candle">
+                  {cell.time.startsWith('Hav') ? (
+                    <Sparkles className="size-2 shrink-0" />
+                  ) : (
+                    <Flame className="size-2 shrink-0" />
+                  )}
+                  <span>{cell.time}</span>
+                </span>
+              )}
+            </div>
+          );
+        })}
       </div>
 
       {/* Mini Footer Legend */}
@@ -253,7 +265,12 @@ export function ThemeCustomizerPanel({
       paletteOverrides.paper ||
       paletteOverrides.font ||
       paletteOverrides.highContrastBorders ||
-      paletteOverrides.printInkSaver
+      paletteOverrides.printInkSaver ||
+      (paletteOverrides.cellColorScheme && paletteOverrides.cellColorScheme !== 'uniform') ||
+      paletteOverrides.cellDividerColor ||
+      paletteOverrides.cellDividerWidth ||
+      paletteOverrides.cellPrimaryColor ||
+      paletteOverrides.cellAltColor
   );
 
   const handleSaveCurrentPaletteAsTheme = () => {
@@ -363,6 +380,7 @@ export function ThemeCustomizerPanel({
           {(specimenView === 'regular' || specimenView === 'split') && (
             <LiveThemeMiniSpecimen
               theme={previewedTheme}
+              paletteOverrides={paletteOverrides}
               mode="regular"
               orgName={orgName}
               locationCity={locationCity}
@@ -372,6 +390,7 @@ export function ThemeCustomizerPanel({
           {(specimenView === 'print' || specimenView === 'split') && (
             <LiveThemeMiniSpecimen
               theme={previewedTheme}
+              paletteOverrides={paletteOverrides}
               mode="print"
               orgName={orgName}
               locationCity={locationCity}
@@ -590,6 +609,193 @@ export function ThemeCustomizerPanel({
               </button>
             );
           })}
+        </div>
+      </div>
+
+      {/* 3. Color Schemes Between Cells (Alternating Cell Surfaces & Grid Dividers) */}
+      <div className="mt-4 border-t border-border pt-3.5">
+        <div className="flex items-center justify-between gap-2">
+          <span className="inline-flex items-center gap-1.5 text-xs font-medium text-muted-foreground">
+            <Grid3x3 className="size-3.5 text-primary" />
+            <span>3. Color Schemes Between Cells</span>
+          </span>
+          <span className="truncate text-[10.5px] font-semibold text-primary">
+            {CELL_COLOR_SCHEMES.find(
+              (s) => s.id === (paletteOverrides.cellColorScheme ?? 'uniform')
+            )?.name ?? 'Uniform Theme'}
+          </span>
+        </div>
+
+        <div className="mt-2 grid grid-cols-3 gap-1.5">
+          {CELL_COLOR_SCHEMES.map((scheme) => {
+            const activeSchemeId: CellColorSchemeId =
+              paletteOverrides.cellColorScheme ?? 'uniform';
+            const isActive = activeSchemeId === scheme.id;
+            const c00 = scheme.weekdayColors ? scheme.weekdayColors[0] : scheme.cellA;
+            const c01 = scheme.weekdayColors
+              ? scheme.weekdayColors[2]
+              : scheme.pattern === 'rows'
+              ? scheme.cellA
+              : scheme.cellB;
+            const c10 = scheme.weekdayColors
+              ? scheme.weekdayColors[4]
+              : scheme.pattern === 'columns' || scheme.pattern === 'shabbat'
+              ? scheme.cellA
+              : scheme.cellB;
+            const c11 = scheme.weekdayColors
+              ? scheme.weekdayColors[6]
+              : scheme.pattern === 'rows'
+              ? scheme.cellB
+              : scheme.pattern === 'columns' || scheme.pattern === 'shabbat'
+              ? scheme.cellB
+              : scheme.cellA;
+
+            return (
+              <button
+                key={scheme.id}
+                type="button"
+                title={scheme.description}
+                onClick={() => {
+                  onChangePaletteOverrides({
+                    ...paletteOverrides,
+                    cellColorScheme: scheme.id,
+                    cellDividerColor:
+                      scheme.id === 'uniform' ? undefined : paletteOverrides.cellDividerColor,
+                  });
+                  onNotify(`Cell color scheme: ${scheme.name}`);
+                }}
+                className={`flex cursor-pointer flex-col items-center gap-1 rounded-lg border p-1.5 text-center transition-colors ${
+                  isActive
+                    ? 'border-primary bg-primary/[0.06] ring-1 ring-primary/40'
+                    : 'border-border bg-background hover:bg-accent/50'
+                }`}
+              >
+                {/* 2x2 Mini Cell Grid Swatch with real divider line color */}
+                <span
+                  className="grid h-6 w-full grid-cols-2 grid-rows-2 overflow-hidden rounded"
+                  style={{
+                    backgroundColor: scheme.divider,
+                    gap: '1.5px',
+                    border: `1.5px solid ${scheme.divider}`,
+                  }}
+                >
+                  <span style={{ backgroundColor: c00 }} />
+                  <span style={{ backgroundColor: c01 }} />
+                  <span style={{ backgroundColor: c10 }} />
+                  <span style={{ backgroundColor: c11 }} />
+                </span>
+                <span className="w-full truncate text-[9.5px] font-medium text-foreground">
+                  {scheme.name}
+                </span>
+              </button>
+            );
+          })}
+        </div>
+
+        {/* Grid Line Width & Divider Line Color Controls */}
+        <div className="mt-2.5 flex flex-col gap-2">
+          <div className="flex items-center justify-between gap-2 rounded-lg border border-border bg-background px-2.5 py-1.5">
+            <span className="text-[11px] font-medium text-foreground">Line Between Cells</span>
+            <div className="inline-flex items-center gap-1">
+              {(['1px', '1.5px', '2px'] as const).map((w) => {
+                const currentW =
+                  paletteOverrides.cellDividerWidth ??
+                  previewedTheme.tokens.gridStrokeWidth ??
+                  '1px';
+                return (
+                  <button
+                    key={w}
+                    type="button"
+                    onClick={() =>
+                      onChangePaletteOverrides({
+                        ...paletteOverrides,
+                        cellDividerWidth: w,
+                      })
+                    }
+                    className={`cursor-pointer rounded px-2 py-0.5 font-mono text-[10px] font-semibold tabular-nums transition-colors ${
+                      currentW === w
+                        ? 'bg-primary text-primary-foreground'
+                        : 'bg-muted/50 text-muted-foreground hover:text-foreground'
+                    }`}
+                  >
+                    {w}
+                  </button>
+                );
+              })}
+            </div>
+          </div>
+
+          <ColorField
+            label="Divider Line Color"
+            value={paletteOverrides.cellDividerColor ?? previewedTheme.tokens.border}
+            onChange={(hex) =>
+              onChangePaletteOverrides({
+                ...paletteOverrides,
+                cellDividerColor: hex,
+                highContrastBorders: false,
+              })
+            }
+          />
+
+          {/* Custom Cell A / Cell B / Pattern Pickers when Custom Cell Colors is active */}
+          {paletteOverrides.cellColorScheme === 'custom-cells' && (
+            <div className="flex flex-col gap-2 rounded-lg border border-primary/25 bg-primary/[0.04] p-2.5">
+              <div className="flex items-center justify-between gap-2">
+                <span className="text-[11px] font-semibold text-foreground">Cell Pattern</span>
+                <div className="inline-flex items-center gap-1">
+                  {(
+                    [
+                      { id: 'checker', label: 'Checker' },
+                      { id: 'rows', label: 'Rows' },
+                      { id: 'columns', label: 'Columns' },
+                    ] as { id: CellPatternType; label: string }[]
+                  ).map((pat) => {
+                    const activePat = paletteOverrides.cellPattern ?? 'checker';
+                    return (
+                      <button
+                        key={pat.id}
+                        type="button"
+                        onClick={() =>
+                          onChangePaletteOverrides({
+                            ...paletteOverrides,
+                            cellPattern: pat.id,
+                          })
+                        }
+                        className={`cursor-pointer rounded px-2 py-0.5 text-[10px] font-semibold transition-colors ${
+                          activePat === pat.id
+                            ? 'bg-primary text-primary-foreground'
+                            : 'border border-border bg-card text-muted-foreground hover:text-foreground'
+                        }`}
+                      >
+                        {pat.label}
+                      </button>
+                    );
+                  })}
+                </div>
+              </div>
+
+              <ColorField
+                label="Cell A Surface"
+                value={paletteOverrides.cellPrimaryColor ?? '#ffffff'}
+                onChange={(hex) =>
+                  onChangePaletteOverrides({
+                    ...paletteOverrides,
+                    cellPrimaryColor: hex,
+                  })
+                }
+              />
+              <ColorField
+                label="Cell B Surface"
+                value={paletteOverrides.cellAltColor ?? '#eef2ff'}
+                onChange={(hex) =>
+                  onChangePaletteOverrides({
+                    ...paletteOverrides,
+                    cellAltColor: hex,
+                  })
+                }
+              />
+            </div>
+          )}
         </div>
       </div>
 

@@ -4,9 +4,12 @@ import {
   Calendar,
   Check,
   ChevronDown,
+  ChevronLeft,
+  ChevronRight,
   ChevronUp,
   Clock,
   Download,
+  Eye,
   FileSpreadsheet,
   Flame,
   FileJson,
@@ -111,6 +114,7 @@ import { CalendarThemeToggle } from './CalendarThemeToggle';
 import { PageDescriptor, PageRangeMode, PrintPreviewToolbar } from './PrintPreviewToolbar';
 import { CONTACT_EMAIL, ContactEmailModal } from './ContactEmailModal';
 import { FastAndCommunitySelectionPanel } from './FastAndCommunitySelectionPanel';
+import { SimpleTextScale, useSimpleMode } from '../context/SimpleModeContext';
 import { useTranslation } from '../i18n/translations';
 
 const SETTINGS_STORAGE_KEY = 'luach:studio:settings:v3';
@@ -136,6 +140,16 @@ export function StudioView({
   onBackToLanding?: () => void;
 }) {
   const { t } = useTranslation();
+  const {
+    simpleMode,
+    setSimpleMode,
+    toggleSimpleMode,
+    textScale,
+    setTextScale,
+    focusOneMonth,
+    setFocusOneMonth,
+  } = useSimpleMode();
+  const [simpleMonthIdx, setSimpleMonthIdx] = useState<number>(() => new Date().getMonth());
 
   // Load saved state from localStorage
   const savedState = useMemo(() => {
@@ -1288,6 +1302,29 @@ export function StudioView({
             <ThemeModeToggle showDropdown={true} />
             <LanguageSwitcher />
 
+            {/* Neurodivergent-Friendly Simple Mode Toggle */}
+            <button
+              type="button"
+              onClick={() => {
+                toggleSimpleMode();
+                notify(
+                  !simpleMode
+                    ? 'Simple Mode ON: Calmer colors, larger text, and plain-English calendar'
+                    : 'Switched back to Full Studio view'
+                );
+              }}
+              aria-pressed={simpleMode}
+              title="Simple Mode: Easy-to-read layout with larger text, calmer colors, and fewer buttons"
+              className={`inline-flex min-h-[36px] cursor-pointer items-center gap-1.5 rounded-lg border px-2.5 py-1.5 text-xs font-semibold transition-colors whitespace-nowrap shrink-0 ${
+                simpleMode
+                  ? 'border-primary bg-primary text-primary-foreground shadow-2xs'
+                  : 'border-border bg-muted/40 text-foreground hover:border-primary/40 hover:bg-accent hover:text-primary'
+              }`}
+            >
+              <Eye className="size-3.5" />
+              <span>{simpleMode ? 'Simple Mode: On' : 'Simple Mode'}</span>
+            </button>
+
             {/* Contact Email Button */}
             <button
               type="button"
@@ -1346,11 +1383,21 @@ export function StudioView({
       </header>
 
       {/* Main Studio Grid */}
-      <main className="mx-auto grid max-w-[1440px] gap-6 px-4 py-4 sm:gap-8 sm:px-6 sm:py-6 lg:grid-cols-[380px_1fr]">
-        {/* Left Sidebar Controls (Always visible on lg:, shown on mobile when Customize or Export tab is active) */}
+      <main
+        className={
+          simpleMode
+            ? 'mx-auto max-w-5xl px-4 py-5 sm:px-6 sm:py-6'
+            : 'mx-auto grid max-w-[1440px] gap-6 px-4 py-4 sm:gap-8 sm:px-6 sm:py-6 lg:grid-cols-[380px_1fr]'
+        }
+      >
+        {/* Left Sidebar Controls (Hidden in Simple Mode to reduce visual clutter) */}
         <aside
           className={`flex-col gap-5 print:hidden ${
-            showSidebarOnMobile ? 'flex' : 'hidden lg:flex'
+            simpleMode
+              ? 'hidden'
+              : showSidebarOnMobile
+              ? 'flex'
+              : 'hidden lg:flex'
           }`}
         >
           {/* Customize Cards */}
@@ -2589,22 +2636,267 @@ export function StudioView({
         {/* Right Live Calendar & Today Zmanim Canvas */}
         <section
           className={`min-w-0 ${
-            mobileTab === 'calendar' || mobileTab === 'today' ? 'block' : 'hidden lg:block'
+            simpleMode || mobileTab === 'calendar' || mobileTab === 'today'
+              ? 'block'
+              : 'hidden lg:block'
           }`}
         >
-          {/* Mobile-Friendly Desktop Printing Banner (visible on mobile/tablet screens) */}
-          <div className="mb-3 flex items-start gap-2.5 rounded-xl border border-amber-500/35 bg-amber-500/[0.08] px-3.5 py-2.5 text-xs lg:hidden print:hidden">
-            <Monitor className="mt-0.5 size-4 shrink-0 text-amber-600 dark:text-amber-400" />
-            <p className="leading-relaxed text-foreground">
-              <strong className="font-semibold text-amber-800 dark:text-amber-300">
-                Friendly Tip for Printing:
-              </strong>{' '}
-              You can customize your calendar here on your phone, but when you&apos;re ready to print or save a PDF, please open this page on a <strong>desktop or laptop computer</strong> (mobile printing is a bit too complex right now).
-            </p>
-          </div>
+          {/* Neurodivergent-Friendly Simple Mode Guided Control Panel */}
+          {simpleMode && (
+            <div className="mb-6 rounded-2xl border border-border bg-card p-5 shadow-2xs print:hidden">
+              <div className="flex flex-wrap items-start justify-between gap-3 border-b border-border pb-4">
+                <div>
+                  <h1 className="font-display text-xl font-bold text-foreground sm:text-2xl">
+                    Simple Reading Mode
+                  </h1>
+                  <p className="mt-1 text-sm text-muted-foreground">
+                    Bigger text, calmer colors, and plain-English times. Click any day on the calendar to read its full details.
+                  </p>
+                </div>
 
-          {/* Preview Toolbar */}
-          <div className="mb-5 flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-border bg-card p-4 shadow-2xs print:hidden sm:mb-6">
+                <button
+                  type="button"
+                  onClick={() => {
+                    setSimpleMode(false);
+                    notify('Switched back to Full Studio view');
+                  }}
+                  className="inline-flex min-h-[40px] cursor-pointer items-center gap-1.5 rounded-xl border border-border bg-background px-3.5 py-2 text-xs font-semibold text-foreground hover:bg-accent whitespace-nowrap shrink-0"
+                >
+                  <span>Switch to Full Studio</span>
+                </button>
+              </div>
+
+              {/* Row 1: Main View + Text Size + Reading Focus */}
+              <div className="mt-4 flex flex-wrap items-center justify-between gap-3">
+                {/* Calendar vs Today's Times */}
+                <div className="inline-flex items-center gap-1 rounded-xl border border-border bg-muted/50 p-1">
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setDesktopMainTab('calendar');
+                      setMobileTab('calendar');
+                    }}
+                    className={`inline-flex min-h-[40px] cursor-pointer items-center gap-1.5 rounded-lg px-3.5 py-2 text-sm font-semibold whitespace-nowrap ${
+                      desktopMainTab === 'calendar' && mobileTab !== 'today'
+                        ? 'bg-primary text-primary-foreground'
+                        : 'text-foreground hover:bg-accent'
+                    }`}
+                  >
+                    <Calendar className="size-4" />
+                    <span>Calendar</span>
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setDesktopMainTab('today');
+                      setMobileTab('today');
+                    }}
+                    className={`inline-flex min-h-[40px] cursor-pointer items-center gap-1.5 rounded-lg px-3.5 py-2 text-sm font-semibold whitespace-nowrap ${
+                      desktopMainTab === 'today' || mobileTab === 'today'
+                        ? 'bg-primary text-primary-foreground'
+                        : 'text-foreground hover:bg-accent'
+                    }`}
+                  >
+                    <Clock className="size-4" />
+                    <span>Today&apos;s Times</span>
+                  </button>
+                </div>
+
+                {/* Text Size Controls */}
+                <div className="flex flex-wrap items-center gap-2">
+                  <span className="text-xs font-semibold text-muted-foreground">Text Size:</span>
+                  <div className="inline-flex items-center gap-1 rounded-xl border border-border bg-muted/50 p-1">
+                    {(
+                      [
+                        { id: 'normal', label: 'Normal' },
+                        { id: 'large', label: 'Large' },
+                        { id: 'xlarge', label: 'Extra Large' },
+                      ] as { id: SimpleTextScale; label: string }[]
+                    ).map((opt) => (
+                      <button
+                        key={opt.id}
+                        type="button"
+                        onClick={() => setTextScale(opt.id)}
+                        className={`min-h-[36px] cursor-pointer rounded-lg px-3 py-1 text-xs font-semibold whitespace-nowrap ${
+                          textScale === opt.id
+                            ? 'bg-card text-primary shadow-2xs ring-1 ring-primary/35'
+                            : 'text-muted-foreground hover:text-foreground'
+                        }`}
+                      >
+                        {opt.label}
+                      </button>
+                    ))}
+                  </div>
+                </div>
+              </div>
+
+              {/* Row 2: 3 Simple Steps (City, Month/Year, Print/Save) */}
+              <div className="mt-4 grid grid-cols-1 gap-3 border-t border-border pt-4 md:grid-cols-3">
+                {/* Step 1: City */}
+                <div className="flex flex-col gap-1.5">
+                  <label className="text-xs font-semibold text-foreground">
+                    1. Your City
+                  </label>
+                  <div className="flex gap-1.5">
+                    <select
+                      aria-label="Choose your city"
+                      value={location.id}
+                      onChange={(e) => {
+                        const found = getPresetLocation(e.target.value);
+                        if (found) {
+                          setLocation(found);
+                          setUserSelectedManualLocation(true);
+                          notify(`Location set to ${found.name}`);
+                        }
+                      }}
+                      className="min-h-[42px] min-w-0 flex-1 rounded-xl border border-border bg-background px-3 text-sm font-medium text-foreground"
+                    >
+                      {!PRESET_LOCATIONS.some((p) => p.id === location.id) && (
+                        <option value={location.id}>{location.name}</option>
+                      )}
+                      {PRESET_LOCATIONS.map((loc) => (
+                        <option key={loc.id} value={loc.id}>
+                          {loc.name}
+                        </option>
+                      ))}
+                    </select>
+                    <button
+                      type="button"
+                      onClick={handleUseCurrentLocation}
+                      disabled={detectingGeo}
+                      title="Use my current location"
+                      className="inline-flex min-h-[42px] shrink-0 cursor-pointer items-center gap-1 rounded-xl border border-border bg-background px-3 text-xs font-semibold text-foreground hover:bg-accent"
+                    >
+                      {detectingGeo ? (
+                        <Loader2 className="size-4 animate-spin text-primary" />
+                      ) : (
+                        <LocateFixed className="size-4 text-primary" />
+                      )}
+                      <span>Locate</span>
+                    </button>
+                  </div>
+                </div>
+
+                {/* Step 2: Year & View Focus */}
+                <div className="flex flex-col gap-1.5">
+                  <label className="text-xs font-semibold text-foreground">
+                    2. Year &amp; Display
+                  </label>
+                  <div className="flex gap-1.5">
+                    <select
+                      aria-label="Choose calendar year"
+                      value={year}
+                      onChange={(e) => setYear(Number(e.target.value))}
+                      className="min-h-[42px] w-24 shrink-0 rounded-xl border border-border bg-background px-2.5 font-mono text-sm font-semibold tabular-nums text-foreground"
+                    >
+                      {AVAILABLE_YEARS.map((y) => (
+                        <option key={y} value={y}>
+                          {y}
+                        </option>
+                      ))}
+                    </select>
+                    <button
+                      type="button"
+                      onClick={() => setFocusOneMonth(!focusOneMonth)}
+                      className="min-h-[42px] flex-1 cursor-pointer rounded-xl border border-border bg-background px-3 text-xs font-semibold text-foreground hover:bg-accent whitespace-nowrap"
+                    >
+                      {focusOneMonth ? 'Showing: 1 Month' : 'Showing: All 12 Months'}
+                    </button>
+                  </div>
+                </div>
+
+                {/* Step 3: Print or Download */}
+                <div className="flex flex-col gap-1.5">
+                  <span className="text-xs font-semibold text-foreground">
+                    3. Print or Save
+                  </span>
+                  <div className="flex gap-1.5">
+                    <button
+                      type="button"
+                      onClick={handlePrint}
+                      className="inline-flex min-h-[42px] flex-1 cursor-pointer items-center justify-center gap-1.5 rounded-xl border border-border bg-background px-3 text-sm font-semibold text-foreground hover:bg-accent"
+                    >
+                      <Printer className="size-4 text-primary" />
+                      <span>Print</span>
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => handleExportPdf(pdfResolution)}
+                      disabled={exportingPdf}
+                      className="inline-flex min-h-[42px] flex-1 cursor-pointer items-center justify-center gap-1.5 rounded-xl bg-primary px-3 text-sm font-semibold text-primary-foreground hover:opacity-95 disabled:opacity-50"
+                    >
+                      {exportingPdf ? (
+                        <Loader2 className="size-4 animate-spin" />
+                      ) : (
+                        <Download className="size-4" />
+                      )}
+                      <span>PDF</span>
+                    </button>
+                  </div>
+                </div>
+              </div>
+
+              {/* Single-Month Calm Stepper when One Month focus is active */}
+              {desktopMainTab === 'calendar' && mobileTab !== 'today' && focusOneMonth && (
+                <div className="mt-4 flex flex-wrap items-center justify-between gap-2 border-t border-border pt-4">
+                  <button
+                    type="button"
+                    onClick={() =>
+                      setSimpleMonthIdx((idx) =>
+                        idx > 0 ? idx - 1 : calendar.months.length - 1
+                      )
+                    }
+                    className="inline-flex min-h-[42px] cursor-pointer items-center gap-1.5 rounded-xl border border-border bg-background px-3.5 text-sm font-semibold text-foreground hover:bg-accent"
+                  >
+                    <ChevronLeft className="size-4" />
+                    <span>Previous Month</span>
+                  </button>
+
+                  <select
+                    aria-label="Select month to read"
+                    value={Math.min(simpleMonthIdx, calendar.months.length - 1)}
+                    onChange={(e) => setSimpleMonthIdx(Number(e.target.value))}
+                    className="min-h-[42px] rounded-xl border border-border bg-background px-4 text-sm font-bold text-foreground"
+                  >
+                    {calendar.months.map((m, idx) => (
+                      <option key={`${m.gregYear}-${m.gregMonth}`} value={idx}>
+                        {m.name} {m.gregYear} ({m.hebrewLabel})
+                      </option>
+                    ))}
+                  </select>
+
+                  <button
+                    type="button"
+                    onClick={() =>
+                      setSimpleMonthIdx((idx) =>
+                        idx < calendar.months.length - 1 ? idx + 1 : 0
+                      )
+                    }
+                    className="inline-flex min-h-[42px] cursor-pointer items-center gap-1.5 rounded-xl border border-border bg-background px-3.5 text-sm font-semibold text-foreground hover:bg-accent"
+                  >
+                    <span>Next Month</span>
+                    <ChevronRight className="size-4" />
+                  </button>
+                </div>
+              )}
+            </div>
+          )}
+
+          {/* Mobile-Friendly Desktop Printing Banner (visible on mobile/tablet screens) */}
+          {!simpleMode && (
+            <div className="mb-3 flex items-start gap-2.5 rounded-xl border border-amber-500/35 bg-amber-500/[0.08] px-3.5 py-2.5 text-xs lg:hidden print:hidden">
+              <Monitor className="mt-0.5 size-4 shrink-0 text-amber-600 dark:text-amber-400" />
+              <p className="leading-relaxed text-foreground">
+                <strong className="font-semibold text-amber-800 dark:text-amber-300">
+                  Friendly Tip for Printing:
+                </strong>{' '}
+                You can customize your calendar here on your phone, but when you&apos;re ready to print or save a PDF, please open this page on a <strong>desktop or laptop computer</strong> (mobile printing is a bit too complex right now).
+              </p>
+            </div>
+          )}
+
+          {/* Preview Toolbar (Hidden in Simple Mode to reduce cognitive load) */}
+          <div className={`mb-5 flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-border bg-card p-4 shadow-2xs print:hidden sm:mb-6 ${simpleMode ? 'hidden' : ''}`}>
             <div>
               <h1 className="font-editorial text-xl font-semibold tracking-tight text-foreground sm:text-2xl">
                 {mobileTab === 'today' || desktopMainTab === 'today'
@@ -3000,8 +3292,9 @@ export function StudioView({
               )}
           </div>
 
-          {/* Dedicated Print-Preview & PDF Export Toolbar (Print-Safe Mode, Margins, Page Ranges) */}
-          {desktopMainTab === 'calendar' &&
+          {/* Dedicated Print-Preview & PDF Export Toolbar (Hidden in Simple Mode) */}
+          {!simpleMode &&
+            desktopMainTab === 'calendar' &&
             mobileTab !== 'today' &&
             (showPrintToolbar || previewMode === 'pages') && (
               <PrintPreviewToolbar
@@ -3116,10 +3409,35 @@ export function StudioView({
 
               <div
                 ref={printContainerRef}
-                style={getThemeStyleVars(activeTheme)}
+                style={simpleMode ? undefined : getThemeStyleVars(activeTheme)}
                 className="rounded-3xl border border-border bg-background p-3 shadow-sm sm:p-8"
               >
-                {previewMode === 'continuous' ? (
+                {simpleMode && focusOneMonth ? (
+                  (() => {
+                    const safeIdx = Math.min(simpleMonthIdx, calendar.months.length - 1);
+                    const focusedMonth = calendar.months[safeIdx] ?? calendar.months[0];
+                    return (
+                      <MonthCard
+                        id={`month-${safeIdx}`}
+                        month={focusedMonth}
+                        location={calendar.location}
+                        settings={settings}
+                        onSelectDay={(d) => setSelectedDay(d)}
+                        jewishOptions={jewishOptions}
+                        specialEvents={specialEvents}
+                        personalHebrewEvents={personalHebrewEvents}
+                        customEvents={customEvents}
+                        dayEventOrder={dayEventOrder}
+                        monthIndex={safeIdx}
+                        orientation={orientation}
+                        fitToPage={false}
+                        monthsPerPage={1}
+                        activeTheme={activeTheme}
+                        paletteOverrides={paletteOverrides}
+                      />
+                    );
+                  })()
+                ) : previewMode === 'continuous' ? (
                   <FullCalendarView
                     calendar={calendar}
                     settings={settings}
@@ -3179,6 +3497,8 @@ export function StudioView({
                     sponsors={sponsors}
                     sponsorsEnabled={sponsorsEnabled}
                     showCropMarks={showCropMarks}
+                    activeTheme={activeTheme}
+                    paletteOverrides={paletteOverrides}
                   />
                 ) : (
                   <div
@@ -3312,6 +3632,8 @@ export function StudioView({
                                   orientation={orientation}
                                   fitToPage={fitToPage}
                                   monthsPerPage={effectiveMpp}
+                                  activeTheme={activeTheme}
+                                  paletteOverrides={paletteOverrides}
                                 />
                               ))}
                             </div>
@@ -3333,31 +3655,22 @@ export function StudioView({
             <div className="flex flex-wrap items-center gap-2">
               <Mail className="size-4 text-primary" />
               <span>Questions, feedback, or custom community calendar requests?</span>
-              <a
-                href={`mailto:${CONTACT_EMAIL}?subject=${encodeURIComponent(
-                  'Luach Calendar Studio Inquiry'
-                )}`}
-                className="font-mono font-semibold text-primary hover:underline"
-              >
-                {CONTACT_EMAIL}
-              </a>
-            </div>
-            <div className="flex items-center gap-2">
-              <a
-                href={`mailto:${CONTACT_EMAIL}?subject=${encodeURIComponent(
-                  'Luach Calendar Studio Inquiry'
-                )}`}
-                className="inline-flex min-h-[34px] cursor-pointer items-center gap-1.5 rounded-lg bg-primary px-3 py-1.5 text-xs font-semibold text-primary-foreground shadow-2xs transition-opacity hover:opacity-95"
-              >
-                <Mail className="size-3.5" />
-                <span>Send Email</span>
-              </a>
               <button
                 type="button"
                 onClick={() => setIsContactModalOpen(true)}
-                className="inline-flex min-h-[34px] cursor-pointer items-center gap-1.5 rounded-lg border border-border bg-background px-3 py-1.5 text-xs font-medium text-foreground transition-colors hover:bg-accent"
+                className="cursor-pointer font-mono font-semibold text-primary hover:underline"
               >
-                <span>Compose Message</span>
+                {CONTACT_EMAIL}
+              </button>
+            </div>
+            <div className="flex items-center gap-2">
+              <button
+                type="button"
+                onClick={() => setIsContactModalOpen(true)}
+                className="inline-flex min-h-[34px] cursor-pointer items-center gap-1.5 rounded-lg bg-primary px-3 py-1.5 text-xs font-semibold text-primary-foreground shadow-2xs transition-opacity hover:opacity-95"
+              >
+                <Mail className="size-3.5" />
+                <span>Contact Form</span>
               </button>
             </div>
           </footer>
